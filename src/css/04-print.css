@@ -1,0 +1,8 @@
+@media print {
+  body { background: #FFFFFF !important; color: #1A1A19 !important; }
+  .no-print { display: none !important; }
+  .tab-panel { display: block !important; page-break-after: always; }
+  .tab-panel:last-of-type { page-break-after: auto; }
+  .print-card { break-inside: avoid; box-shadow: none !important; }
+  .print-show-heading { display: block !important; }
+}

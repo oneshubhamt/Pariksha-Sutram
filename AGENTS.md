@@ -1,157 +1,90 @@
-# CAT Playbook — maintainer guide
+# Instructions for AI Agents
 
-## Working agreement
+These rules apply to every AI coding agent working in this repository. Only the repository owner's explicit instruction in the current conversation overrides them.
 
-- Make changes on `working`. Keep `main` stable until the owner explicitly requests propagation.
-- The deployable application is **one file: `index.html`**. No framework, runtime build step, ES-module imports, external application JS/CSS files, server, database service, remote fonts or CDN requests. The embedded stylesheet and system font stack allow a downloaded HTML copy to open without internet. An uncached hosted URL still requires network access; this is not a service-worker PWA.
-- `AGENTS.md`, `tests/` and `tools/` are development-only. Downloaded HTML must not depend on them.
-- Keep strategic/content changes separate from structural refactors. Do not change exam rules, targets, dates or historical claims without explicit scope and evidence.
-- Do not add legacy-data migration unless requested. Preserve existing v2 record snapshots and the IndexedDB schema.
+## Engineering Philosophy: CLEER
 
-## Navigation map
+- **Clean:** Clear module boundaries, readable naming, zero debug hooks (`console.log`, `debugger`) or commented-out dead blocks.
+- **Lean:** Strictly zero external runtime dependencies or automatic network requests; devDependencies are capped to `typescript` (`^7.1.2`), `esbuild` (`^0.28.2`), and `@types/node` (`^24.0.0`), orchestrated by Python 3 stdlib (`build.py` + `tools/offline_css.py`). No PWA / Service Worker.
+- **Efficient:** Preserve pure DOM-free strategy/schema/model layers and avoid redundant DOM churn or duplicate logic.
+- **Elegant:** Keep core modules (`src/ts/`) 100% exam-agnostic by routing built-in exam capabilities through `src/exams/_catalog.ts` and `src/exams/_views.ts`.
+- **Robust & Reliable:** Preserve single-file offline `file://` portability (`dist/exam-playbook.html`), transactional IndexedDB + write-ahead emergency journal durability, and automated QA gates.
 
-Search for these stable anchors rather than relying on line numbers.
+## Pre-Release Data Topology Policy (No Compatibility Machinery)
 
-| HTML marker | Ownership |
+- **New app in active development:** There is **no past production user data** to migrate or preserve across schema iterations.
+- **No migration or compatibility shims:** Any change to IndexedDB topology, `SCHEMA_VERSION`, record keyspace, portable snapshot format, or profile JSON envelope **does not** require backwards-compatibility readers, dual-format fallbacks, or data-migration code. Clean breaking changes are acceptable and preferred until the repository owner explicitly declares a production schema freeze.
+- Do not add legacy version branches (`schemaVersion < current`), dual-format import fallbacks, or cross-DB migration code unless explicitly requested.
+
+## Mandatory 5-Step Pass Discipline
+
+Execute these five steps in order on every pass:
+1. **Audit:** Inspect current source modules, exam packs, styles, DOM IDs, data attributes, and tests before editing.
+2. **Plan & Objectives:** Map every objective to concrete files and invariants.
+3. **Implement:** Edit cleanly within assigned ownership lanes without regressing runtime behavior or UI parity.
+4. **Verify:** Check every objective explicitly (`npm run typecheck`, `python3 build.py --check`, `node tests/behavioral.ts`, `python3 tests/qa_full.py`).
+5. **Targeted / Full QA:** Exercise affected UI surfaces across Light/Dark themes, mobile (`320px`/`360px`) and desktop widths, and offline `file://` export/reopen; run full codebase QA after substantial changes and report actual observed results honestly.
+
+## Zero Dead Code & Zero Duplication
+
+- Remove dead functions, unused types/exports, unused CSS rules, and obsolete shims (`tests/qa_full.py` enforces `0` unimported runtime value exports and exact bidirectional `PLAYBOOK_TEST_BRIDGE` parity).
+- Extract shared helpers rather than copy-pasting logic across modules or views.
+- Keep `README.md`, `docs/ARCHITECTURE.md`, `docs/DATA_AND_STORAGE.md`, `docs/VISUAL_QA.md`, and `CHANGELOG.md` aligned with actual code.
+
+## Working Agreement, Branches & File-Ownership Lanes
+
+- **Branches:** Make all changes on `working`; never commit, force-push, or merge to `main` without explicit owner approval.
+- **Separate content from refactors:** Keep exam-strategy/content edits separate from structural refactors. Do not change exam rules, targets, dates, or historical claims without explicit scope and evidence.
+- **Dev-only boundaries:** `AGENTS.md`, `CLAUDE.md`, `docs/`, `tests/`, and `tools/` are development-only; the compiled `dist/exam-playbook.html` must never depend on them.
+
+| Lane | Allowed paths |
 | --- | --- |
-| `region:design-tokens` / `#cat-offline-css`, `region:print-styles` | Embedded generated CSS, palette and print CSS |
-| `region:mobile-layout` / `#cat-mobile-layout` | Authored responsive layout, touch sizing, table cards and safe-area handling |
-| `region:portable-state` / `#embedded-user-state` | Portable JSON payload (empty in repository baseline) |
-| `region:toolbar` | Header controls, tabs, persistence status |
-| `region:overview`, `region:quick-revision` | Overview, clocks, scenarios, compact view, checklist |
-| `region:error-log` | Error-log form and list |
-| `region:varc`, `region:dilr`, `region:qa` | Detailed strategy content |
-| `region:dilr-personal-selection`, `region:qa-skip-routing` | Personalised set triage and QA skip classes |
-| `region:rule-hierarchy`, `region:dilr-case-discipline` | Decision precedence and conditional-case safeguards |
-| `region:exam-logistics` | Dated, source-qualified exam logistics and optional online links |
-| `region:strategy-detail-*` / `data-strategy-detail` | Native expandable reading sections; main clocks, recovery and skip routing remain visible |
-| `#cat-app` | Entire application script |
+| **Build, TS config, CSS compiler & docs** | `build.py`, `tools/offline_css.py`, `package.json`, `package-lock.json`, `tsconfig.json`, `tsconfig.tests.json`, `src/ts/types/**`, `.editorconfig`, `.gitignore`, `.github/**`, `AGENTS.md`, `CLAUDE.md`, `CHANGELOG.md`, `README.md`, `docs/**` |
+| **Shell HTML & stylesheets** | `src/index.template.html`, `src/css/**` |
+| **Exam-family packs** | `src/exams/**` (`_catalog.ts`, `_views.ts`, `<family>/<pack>/{strategy.ts,meta.ts,view.ts,partials/*.html}`) |
+| **Core pure engine & persistence** | `src/ts/01-constants.ts`, `02a-utils-pure.ts`, `02b-dom.ts`, `03-profiles.ts`, `04-schema.ts`, `05-record-model.ts`, `06-persistence.ts` |
+| **Core UI views, modal, export & bootstrap** | `src/ts/07-feedback.ts`–`15-bootstrap.ts` |
+| **QA & tests** | `tests/**` |
 
-Inside `#cat-app`, each `<module:ID>` / `</module:ID>` comment pair encloses one module.
+## Versioning Rule (Mandatory)
 
-| Module | Responsibility / public contract |
-| --- | --- |
-| `strategy` | Pure strategy data, mode definitions, derived clocks and score math: `validModes`, `orders`, `fixedClocks`, `fixedBars`, `checkpoints`, `planValues(mode)`, `scenarioValues(mode)` |
-| `schema` | Defaults, record validation, ordering, versioned snapshot encoding/decoding |
-| `record-model` | Private records and immutable state projection; per-record versioning, tombstones |
-| `persistence` | IndexedDB transport, bounded emergency journal, pending writes, recovery, lifecycle; `view()`, `setRecord()`, `loadState()`, `reconcileDatabase()`, `safeSnapshot()` |
-| `feedback` | Storage status and toast UI |
-| `shell` | Theme, tab navigation, keyboard shortcuts, compact revision and print |
-| `checklist` | Readiness items and reset |
-| `notes` | Note editing, autosave requests, note badges |
-| `error-log` | Error-log CRUD, form state, review and filtering |
-| `plan-view` | VARC mode selection; synchronize all section clocks, recovery diagrams, shared checkpoint/score bindings, headings, scenario table and revision view |
-| `export` | Clone, sanitize, embed validated snapshot and prepare portable HTML download |
-| `bootstrap` | Composition root; creates modules, injects dependencies, hydrates, renders and binds once |
+When code, UI, accessibility, storage, or tooling changes merit a release:
+- Bump `APP_VERSION` in `src/ts/01-constants.ts` and sync matching version strings across `package.json`, `README.md`, `docs/ARCHITECTURE.md`, `CHANGELOG.md`, `tests/qa_full.py`, and `tests/suites/01-strategy-profiles.ts` (`tests/qa_full.py` enforces version alignment).
+- Prepend a concise release entry to `CHANGELOG.md` and keep older patch history compacted into milestone summaries.
 
-## Dependency direction
+## Content, Strategy & UI Invariants
 
-```
-strategy -> schema -> record-model -> persistence
-                    (pure model)      (browser storage)
-feature views -> persistence public API
-plan-view -> strategy + checklist public API
-export -> persistence + schema
-bootstrap -> all feature modules and feedback
-```
+- **Canonical strategy data:** Edit exam timing/mode specs inside each pack's `strategy.ts` (never reintroduce separate hardcoded numeric UI constants). Segment `start`/`end` are elapsed minutes covering the section clock contiguously without gaps or overlaps (`0–170m` XAT, `0–40m` CAT). Use `data-plan`, `data-xat-plan`, and `data-fixed-segment` bindings for synchronized dynamic content, and review human-authored prose whenever timing changes.
+- **Content & readability:** Use plain, direct English and short action-led headings. State what to do, when to do it, and what exception matters. Prefer short lists, paired decision cards, labelled timelines, or compact tables over dense paragraphs; use visual emphasis for time limits and key decisions, not decoration. Preserve deductions, examples, verification steps, conditional rules, numerical targets, and source qualifications; avoid jargon or motivational filler. Use established reading patterns (`data-read-steps`, `data-selection-steps`, `data-decision-grid`, `data-glossary`).
+- **Strategy & logistics maintenance:** Respect the four-level hierarchy (`official instructions/safeguards > adaptive checkpoints > default plans > preferences`). Keep Overview decision cards, 60-second revision, clocks, section guides, and checklists consistent. Score scenarios use raw marks after penalties; never turn timing targets or TITA availability into unconditional quotas; keep QA rolling triage and DILR master-vs-hypothetical separation intact. Verify official exam portals before updating dated logistics (the 26 Nov 2026 CAT review used mirrored IIM releases and qualified secondary reporting — never promote reported details to official verification; personal admit-card instructions control). Ordinary user-activated source links are allowed only if they create zero automatic network requests.
+- **Disclosures, accessibility & mobile layout:** Native `details[data-strategy-detail]` disclosures are local view state (not persisted records); never hide primary pacing, personalized DILR selection/recovery, or QA skip routing inside collapsed disclosures. Keep the theme toggle's stable accessible name (`Dark mode`) with synchronized `aria-pressed`. Keep all three mode-switcher controls in a single row at every supported viewport, ensure `320px` fits all four tabs, maintain `44px` primary touch targets and `16px` editable fields on phones, fit timeline labels without truncation, and never mask overflow with document-level clipping.
+- **Feedback, filters & shortcuts:** Healthy autosave must not occupy the sticky header (show only actionable saving warnings, retry, or backup controls in plain language; storage-engine jargon belongs in developer diagnostics). Keep error-list filtering independent of the edit form across cancel/save/delete. Scope single-character `1–4` tab shortcuts to focused tabs while preserving `Arrow`/`Home`/`End`.
+- **Offline CSS maintenance:** `tools/offline_css.py` compiles only the utility vocabulary used by the app into `src/css/01-utilities.css` (not general Tailwind). Never hand-edit `src/css/01-utilities.css`; update `tools/offline_css.py` if adding new utility tokens and run `python3 tools/offline_css.py` (`--check`).
 
-The application uses a classic script in a private IIFE, not global application state or ES modules. Feature factories return small frozen interfaces. The composition root wires cross-module callbacks; do not have the persistence service directly query or render feature DOM. UI modules read `storage.view()` (frozen projection, re-read after mutation), and change data only with `storage.setRecord(key,value,delay)`. Keep temporary UI state in the feature that owns it.
+## Hard Architectural & Security Invariants
 
-## Important invariants
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DATA_AND_STORAGE.md](docs/DATA_AND_STORAGE.md), and [docs/VISUAL_QA.md](docs/VISUAL_QA.md).
 
-- Canonical mode data: edit `MODES` inside strategy. Segment `start`/`end` are elapsed minutes; widths/time labels and compact clock derive from them. All modes cover 0–40 without gaps/overlaps. Review human-authored detail/caption/summary wording when changing timing. Use `data-plan` bindings for synchronized dynamic content.
-- Non-VARC strategy: `FIXED_CLOCKS` owns the DILR and QA phase boundaries and both DILR recovery examples; `fixedBars` projects the compact DILR overview bar (optional and audit phases combined). `CHECKPOINTS` owns DILR reassessment/switch and QA ignition/round checkpoints. `SCORE_TARGETS` owns primary DILR/QA correct-answer-derived marks. Use `data-plan` for text projections and `data-fixed-segment="section:index"` with `data-clock-label` / `data-clock-time` for the 24 fixed bar elements. `renderPlan` must fill these from the model. Review residual explanatory prose (such as the QA first-pass minute references and historical pattern) if timing changes. Do not reintroduce separate numeric UI constants.
-- Seven native `details[data-strategy-detail]` disclosures keep secondary techniques and reference tables compact. RC execution and QA mechanical rules start open, five supplementary sections start collapsed. Do not place the primary pacing, personalised DILR selection/recovery or QA skip routing inside collapsed sections. Disclosures are local view state, not a new persistence record. The screenshot suite opens the appropriate disclosures before inspecting their content. The theme toggle's stable accessible name is Dark mode, with pressed state synchronized on hydration and changes.
-- Record keys: `pref:theme`, `pref:varcOrder`, `check:<id>`, `note:<section>`, `error:<id>`. Record shape: `{key,value,time,seq,writer}`. Errors deleted with `value:null` tombstones. Ordering is time, sequence, writer.
-- IndexedDB: `cat99_playbook`, database version 1, store `records`, key path `key`. Portable snapshot: `{schemaVersion:2,records:[...]}`. No migration in this refactor. Schema changes require explicit review of validation, recovery and export compatibility.
-- LocalStorage is **only** a write-ahead emergency journal under `cat99_emergency_v2:` (64 KiB per journal). Journal keys are immutable generations; retire them only after durable transaction completion/reconciliation. Do not add full-state mirroring.
-- Preserve data on failed transactions; never claim an IndexedDB save until confirmed. Keep snapshot escaping of less-than characters and record validation. Do not render personal content through innerHTML.
-- Keep DOM IDs and data attributes stable across markup, renderers and export clone cleanup. If adding a persisted feature, update schema/model, UI, bootstrap and portable export as necessary.
-- Preserve download from a local file as well as hosted use. Browser storage can be unavailable or evicted; portable export remains the backup.
-
-## Content and readability
-
-Use plain, direct English and short action-led headings. State what to do, when to do it, and what exception matters. Prefer a short list, paired decision cards, a labelled timeline or a compact table over a dense paragraph when structure helps. Use visual emphasis for time limits and key decisions, not decoration. Keep definitions accessible; explain technical terms or use their plain-language equivalents. Preserve meaningful deductions, examples, verification steps, conditional rules, numerical targets and source qualifications when shortening. Avoid jargon, motivational filler and repeating the same instruction in several forms. Use `data-read-steps`, `data-selection-steps`, `data-decision-grid` and `data-glossary` for the established reading patterns. Check layout at phone widths; keep dark-mode contrast, accessible disclosure labels and the offline single-file contract.
-
-## Strategy and logistics maintenance
-
-The four-level hierarchy is authoritative within the playbook: official instructions/safeguards > adaptive checkpoints > default plans > preferences. Keep the Overview decision cards, quick revision, clocks, mode configuration, section guides and readiness checklist consistent. The full Overview leads with decision cards, pacing clocks and the readiness checklist. Six native Overview disclosures hold supporting material and open for printing. Score scenarios use raw marks after penalties. Keep historical VA type counts in the dated reference table. Never turn timing targets or TITA availability into unconditional quotas. QA rolling triage gives unseen questions an initial assessment before lower-value revisits; DILR preserves master facts separately from hypothetical questions. Verify the official CAT portal and current candidate instructions before changing dated logistics. The 26 November 2026 review used mirrored IIM releases and qualified secondary reporting because the portal and direct mock were not accessible through the research environment. Do not promote reported details to official verification. Personal admit-card instructions control. Ordinary user-activated source links are allowed; they must not create automatic network requests or runtime dependencies.
-
-## Offline CSS maintenance
-
-`tools/build-offline-css.cjs` emits the static stylesheet into `#cat-offline-css`. This small dependency-free compiler supports only the utility vocabulary actually used by the playbook; it is not Tailwind itself. Do not hand-edit the generated block. When adding styles, update the compiler's vocabulary or explicit dynamic-class manifest if necessary, regenerate and commit the HTML. Keep literal class attributes, mode-segment classes and dynamic DOM class changes covered. Do not introduce network-loaded assets or fonts. The existing print CSS remains a separate authored block.
-
-```sh
-node tools/build-offline-css.cjs
-node tools/build-offline-css.cjs --check
-```
-
-Keep all three VARC strategy controls in a single row at every supported viewport in both locations; the native audit checks their bounds and selected state. Healthy autosave must not occupy the sticky header; only show actionable saving warnings, retry or backup controls. Use plain-language feedback; storage-engine terminology belongs in developer diagnostics. Keep error-list filtering independent of the edit form, and preserve it through cancel/save/delete. Single-character tab shortcuts must be scoped to focused tabs; Arrow/Home/End remain supported. Timeline labels must fit without truncation, including short phases. Keep storage guidance consistent with per-record last-write-wins and snapshot reconciliation.
-
-The runtime has no dependency on Node or the generator. Use a saved HTML file for offline travel; private browsing, origin-specific storage policies or browser eviction can still prevent persistence. Export a backup before travelling.
+- **Single-file offline contract:** Output is one self-contained file (`dist/exam-playbook.html`) with classic IIFE JS (no ES-module runtime tags), zero external `<script src>` / `<link href>` / CSS `@import` / `url()`, zero runtime network APIs (`fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon`), and zero `__PLAYBOOK__` leakage. Preserve local `file://` download/reopen as well as hosted static use.
+- **Strict TypeScript 7.1 invariants:** `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noUnusedLocals`, `noUnusedParameters`, `isolatedModules`, `verbatimModuleSyntax`, `erasableSyntaxOnly`, `0` `any`, `0` `@ts-*`, `0` `!` non-null assertions, and `0` `enum`/`namespace`/parameter properties across `src/` and `tests/`.
+- **Module & storage boundaries:**
+  - `0` circular Tarjan SCCs, `0` upward numeric filename-order edges in `src/ts/`, and `0` cross-file mutable `export let` bindings.
+  - DOM-free core/catalog modules: `src/ts/types/*`, `01`–`05`, and all pack `strategy.ts` / `meta.ts` / `_catalog.ts`.
+  - Exam-agnostic core: `03-profiles.ts` and `08`–`14` must never hardcode `'xat'` or `'cat'`.
+  - UI modules read `storage.view()` (frozen projection) and mutate persisted state only via `storage.setRecord(key, value, delay)`; persistence never queries or renders feature DOM.
+  - Exactly `1` `localStorage.setItem(` site (`src/ts/06-persistence.ts`, emergency journal only — no full-state mirroring) and `1` `.outerHTML` site (`src/ts/14-export.ts`, keeping `<` → `\u003c` snapshot escaping and clone sanitization).
+  - Zero `.innerHTML`, `.insertAdjacentHTML`, `eval()`, `new Function()`, `document.write()`, or inline `on*=` handlers.
+  - `src/exams/_views.ts` is imported only by `src/ts/15-bootstrap.ts` (and `tests/harness-entry.ts`).
+- **Ask first** before deleting/moving tracked files beyond scope, rewriting git history, altering exam-day strategic prose/targets without evidence, adding npm dependencies, or converting to a PWA.
+- **Privacy & honesty:** Never commit secrets, personal backups (`*_exam_day_playbook.html`, `*_profile.json`), `node_modules/`, `dist/`, `artifacts/`, or `__pycache__/`. Report only checks that were actually run; state plainly if any check was skipped or failed.
 
 ## Validation
 
-Run the dependency-free development test from repository root:
-
 ```sh
-node tools/build-offline-css.cjs --check
-node tests/smoke.cjs
-node tests/visual-contract.cjs
+npm run typecheck          # Strict tsc --noEmit (tsconfig.json + tsconfig.tests.json)
+python3 build.py --check   # Build dist/exam-playbook.html + offline CSS + tsc + tests/qa_full.py + behavioral.ts
+node tests/behavioral.ts   # Standalone Node 24+ typed VM behavioral suite (6 suites, 19 tests)
+python3 tests/qa_full.py   # Standalone full static & architectural QA gate
 ```
 
-This executes the actual inline application source with simulated DOM/storage APIs; it is not a browser compatibility or visual regression test. For UI/storage changes, additionally open `index.html` in a real browser: switch all three modes and tabs, toggle revision/theme, edit notes and checklist, add/edit/delete an error, reload, test IndexedDB failure/recovery, and download/reopen HTML. Test local file and hosted origins when possible. In a native browser with network disabled, open a fresh downloaded file, exercise responsive layout, dark mode, all tabs and export/reopen; verify that no requests are required.
-
-Before committing, inspect the diff for unrelated content changes, syntax errors, duplicate IDs, schema/anchor changes and unintended personal data in the portable snapshot. Report any checks not actually run.
-
-## Visual browser QA
-
-Keep the responsive overrides in `#cat-mobile-layout`. At 320px all four tabs must fit, primary controls have 44px targets, and editable fields should use 16px on phones. Maintain the measured pinned navigation strip, light/dark contrast, responsive pacing tiles, labelled mobile table cells and readable disclosure content. Do not mask horizontal overflow or clipping with document-level overflow rules.
-
-### Coverage policy
-
-The manifest in `tests/visual-matrix.cjs` is the source of truth. Run distinct, justified profiles instead of a Cartesian product of every device, theme, screen and state. All visual profiles exercise four tabs, all three VARC modes, the quick view, all seven strategy disclosures and each timeline accent. Deep profiles additionally capture all four expanded panels (full-page evidence), a scrolled viewport in each section and a mode toast. Each profile captures one assigned mode; the other modes still receive layout checks. Contrast is sampled on expanded content and the assigned revision mode, not repeated on every interaction.
-
-| Tier | Visual profiles | Stateful journeys | Extra responsive edges |
-| --- | ---: | ---: | --- |
-| Core | 8 (5 deep) | 4 | — |
-| Full | 17 (6 deep) | 6 | 10 sizes × 5 views |
-
-Core includes Chromium and WebKit, 320/390/430px phones, a 768px tablet, short landscape and desktop, with both themes and all screenshot modes represented on each engine. Full adds Firefox, 360/1024/1440px and further theme combinations. The separate layout-only boundary pass checks 639/640, 767/768, 1023/1024, 1279/1280px and landscape heights 499/501px. No routine duplicate screenshots at both edges; capture distinct failures instead. Profiles simulate viewports and touch, not certified physical devices. All local-file contexts block HTTP(S) requests; WebKit uses route-based network isolation instead of Playwright offline emulation because that emulation also prevents file navigation. The other engines additionally use native offline emulation. CI pins Ubuntu 24.04 for Playwright 1.56.1 compatibility.
-
-The four core state journeys cover normal hosted-origin IndexedDB, notes in all sections, checklist reset/mode reset, error-log validation/CRUD/review/filtering, cross-tab refresh, local-file WebKit export/reopen, journal fallback/retry and memory-only backup. Full adds keyboard/focus/live resize and durable Firefox. Use synthetic fixtures, a fresh browser context per scenario, an ephemeral loopback origin for native durable-storage checks, and a separate offline context to reopen each portable backup. Never use a user's personal export as input. Printing is intentionally excluded.
-
-### Run and inspect
-
-```sh
-node tests/visual-contract.cjs
-npm install --no-save --package-lock=false playwright@1.56.1
-npx playwright install chromium webkit firefox
-node tests/mobile-browser.cjs --list
-node tests/mobile-browser.cjs
-CAT_TIER=full node tests/mobile-browser.cjs
-CAT_TIER=full CAT_ENGINE=chromium CAT_PROFILE=boundaries node tests/mobile-browser.cjs
-CAT_ENGINE=webkit CAT_PROFILE=w390-light node tests/mobile-browser.cjs
-```
-
-Set `CAT_SCREENSHOTS` to a fresh output directory if keeping previous runs. Default: `artifacts/mobile/`. Open the evidence gallery (`index.html`) to review full-resolution screenshots, actual scenario results, layout findings and links to failure traces. The JSON report lists the planned and attempted scenarios, browser versions, viewport, measurements, interaction coverage and evidence paths. Baseline screenshots suppress transient toasts; a dedicated toast state is captured on deep profiles. The runner continues across scenario failures, records geometry defects, deduplicates failure screenshots, and exits nonzero for failed or incomplete runs. Long panels use viewport strips if needed.
-
-Geometry checks detect document/control overflow, clipped content, wrong active tabs, empty rendered plan bindings, minimum primary touch sizes and pinned/landscape header errors. Estimated solid-background contrast, smaller secondary controls and intentionally narrow desktop timeline segments are reported as review warnings; do not equate them with a complete accessibility audit. Human review of screenshots is still necessary. Never weaken a failing geometric assertion merely to obtain a green result.
-
-### Regression comparisons
-
-After reviewing a successful run, keep its artifact as an approved reference. Use the optional comparison tool on two matching evidence directories from the same OS, architecture and browser version:
-
-```sh
-npm install --no-save --package-lock=false pngjs@7.0.0 pixelmatch@5.3.0
-node tests/visual-compare.cjs /path/to/approved /path/to/current
-node tests/visual-compare.cjs /path/to/approved /path/to/current --strict
-```
-
-The tool matches successful profile/state screenshots, reports changed dimensions, changed-pixel fractions, diff PNGs and unmatched states. The default changed-pixel review threshold is 0.5% (`CAT_DIFF_RATIO=0.005`); color differences use pixelmatch threshold 0.1 with antialiasing excluded. Strict mode fails for changes or missing coverage. Never auto-approve baselines or interpret pixel equality as usability. Compare equivalent runner/browser/font environments; expected content changes require review.
-
-### CI and ownership
-
-`.github/workflows/mobile-browser.yml` runs source checks once, then browser jobs in parallel. Relevant pushes to `working` run core; a commit message containing `[visual-full]` selects the full tier. Manual dispatch supports either tier when the workflow is available on the default branch. Superseded runs cancel. Each engine uploads its gallery, JSON, PNG evidence and failure traces even when a test fails. Review actual job results before calling any browser test passed. Keep the current single-file application independent of this development tooling. Do not commit generated screenshots, traces, personal backups or node_modules.
-
-Modules: `visual-matrix.cjs` (selection and coverage), `visual-contract.cjs` (coverage guards), `mobile-browser.cjs` (orchestration and isolation), `visual-audit.cjs` (measurements), `visual-screens.cjs` (screen/mode checks), `visual-journeys.cjs` (stateful flows), `visual-report.cjs` (gallery), `visual-compare.cjs` (optional reference comparison).
+For UI, layout, or storage changes, also open `dist/exam-playbook.html` in a real browser over `file://` (with network disabled) across Light/Dark themes and mobile (`320px`/`360px`) / desktop widths: switch exam profiles, modes, and tabs; toggle quick revision and theme; edit notes, checklists, and error log; reload; and test personal backup + clean shareable template export/reopen. See [docs/VISUAL_QA.md](docs/VISUAL_QA.md) for optional Playwright browser QA and pixel-regression comparisons.

@@ -1,9 +1,17 @@
-name: Visual browser QA
+name: Visual & TypeScript QA
 
 on:
   push:
     branches: [working]
-    paths: [index.html, 'tests/**', tools/build-offline-css.cjs, .github/workflows/mobile-browser.yml]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'tools/**'
+      - 'build.py'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig*.json'
+      - '.github/workflows/mobile-browser.yml'
   workflow_dispatch:
     inputs:
       tier:
@@ -27,15 +35,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - name: Source and matrix contract
+          node-version: '24'
+      - name: Install minimal devDependencies (tsc + esbuild + @types/node)
+        run: npm ci
+      - name: Strict TypeScript, single-file build, full QA & behavioral suites
         run: |
-          node tools/build-offline-css.cjs --check
-          node tests/smoke.cjs
-          node tests/visual-contract.cjs
-          for file in tests/*.cjs; do node --check "$file"; done
-          CAT_TIER=core node tests/mobile-browser.cjs --list
-          CAT_TIER=full node tests/mobile-browser.cjs --list
+          npm run typecheck
+          python3 build.py --check
+          node tests/visual/visual-contract.cjs
+          for file in tests/visual/*.cjs; do node --check "$file"; done
+          CAT_TIER=core node tests/visual/mobile-browser.cjs --list
+          CAT_TIER=full node tests/visual/mobile-browser.cjs --list
+
   browser:
     needs: source
     runs-on: ubuntu-24.04
@@ -48,7 +59,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
+      - name: Build single-file offline dist/exam-playbook.html
+        run: |
+          npm ci
+          python3 build.py
       - name: Install pinned development-only browser tooling
         run: |
           npm install --no-save --package-lock=false playwright@1.56.1
@@ -57,7 +72,7 @@ jobs:
         env:
           CAT_ENGINE: ${{ matrix.engine }}
           CAT_TIER: ${{ ((github.event_name == 'workflow_dispatch' && inputs.tier == 'full') || contains(github.event.head_commit.message || '', '[visual-full]')) && 'full' || 'core' }}
-        run: node tests/mobile-browser.cjs
+        run: node tests/visual/mobile-browser.cjs
       - name: Summarize actual results
         if: always()
         run: |

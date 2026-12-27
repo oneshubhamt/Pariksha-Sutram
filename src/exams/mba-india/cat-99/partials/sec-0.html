@@ -1,0 +1,337 @@
+      <div data-profile-view="cat" hidden class="space-y-6">
+<div class="hidden print-show-heading pb-2 border-b border-varc/30 mb-4">
+        <h2 class="text-xl font-bold text-varc">02. VARC — <span data-plan="heading">Three RCs, then selective VA</span></h2>
+      </div>
+
+      <!-- 1. VARC Header & Interactive 3-Mode 40-Minute Clock Toggle -->
+      <div class="print-card bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline border-t-4 border-t-varc rounded-xl p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-hairline dark:border-darkHairline">
+          <div>
+            <span class="font-mono text-[11px] uppercase tracking-wider text-varc font-semibold">Verbal Ability and Reading Comprehension (VARC) &middot; recent pattern: 24 questions / 40 minutes</span>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5"><span data-plan="heading">Three RCs, then selective VA (17–18 attempts)</span></h2>
+          </div>
+
+          <!-- Synced 3-Mode Toggle: Standard / Anti-Fatigue Split / Readable-Paper (4 RCs) -->
+          <div data-mode-switch role="group" aria-label="VARC strategy" class="no-print inline-flex flex-wrap items-center rounded-lg bg-canvas dark:bg-darkCanvas border border-hairline dark:border-darkHairline p-1 text-xs self-start lg:self-auto">
+            <button type="button" data-varc-order="standard" class="varc-order-btn px-2.5 sm:px-3 py-1.5 rounded-md font-medium transition-colors cursor-pointer">
+              Standard (3 RCs)
+            </button>
+            <button type="button" data-varc-order="split" class="varc-order-btn px-2.5 sm:px-3 py-1.5 rounded-md font-medium transition-colors cursor-pointer">
+              Anti-Fatigue Split
+            </button>
+            <button type="button" data-varc-order="readable" class="varc-order-btn px-2.5 sm:px-3 py-1.5 rounded-md font-medium transition-colors cursor-pointer">
+              Readable-Paper (4 RCs)
+            </button>
+          </div>
+        </div>
+
+        <!-- Compact 99+ Score Math & Target Calibration Strip -->
+        <div class="mt-4 px-3.5 py-2.5 rounded-lg bg-varc/[0.05] dark:bg-varc/15 border border-varc/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs leading-relaxed">
+          <div>
+            <span class="font-mono text-[10px] uppercase tracking-wider font-bold text-varc mr-2">Illustrative score calculation</span>
+            <span class="text-muted dark:text-darkMuted">
+              <span data-plan="scoreExample">Illustrative: 17–18 attempts, 13–14 correct, 2 wrong MCQs and 2 wrong TITAs = 37–40 raw marks.</span> Each correct-to-wrong MCQ swing costs 4 marks. Accuracy first; do not force attempts.
+            </span>
+          </div>
+        </div>
+
+        <!-- Dynamic 40-Min VARC Clock Bar -->
+        <div class="mt-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+            <span id="varc-order-title" class="font-semibold text-ink dark:text-darkInk">Three RCs &rarr; available TITA &rarr; selected VA MCQs &rarr; cleanup</span>
+            <span id="varc-pool-badge" class="font-mono text-[11px] text-muted dark:text-darkMuted">Elapsed minutes</span>
+          </div>
+          <div data-mobile-clock id="varc-tab-bar" class="flex w-full h-12 rounded-lg overflow-hidden border border-hairline dark:border-darkHairline gap-px bg-hairline dark:bg-darkHairline">
+            <!-- Populated dynamically by JS -->
+          </div>
+          <div id="varc-order-caption" class="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- region:strategy-detail-rc -->
+      <details data-strategy-detail="rc" open class="bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline rounded-xl">
+        <summary><span><strong>Reading comprehension</strong><small>Structural reading, evidence checks and option elimination</small></span></summary>
+        <div data-strategy-body>
+          <!-- 2. RC Execution + Unified 45-Second Deadlock Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- RC Execution Card (7 cols) -->
+        <div class="print-card lg:col-span-7 bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline rounded-xl p-5 sm:p-6">
+          <div class="flex items-center justify-between pb-3 border-b border-hairline dark:border-darkHairline">
+            <h3 class="text-sm font-bold tracking-tight">RC: read for structure, then check evidence</h3>
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-varc/10 text-varc font-medium">~8m / RC</span>
+          </div>
+
+          <!-- Compact 2-Column Callout: Why Neither Extreme Works -->
+          <div class="mt-4 rounded-lg bg-canvas dark:bg-darkCanvas border border-hairline dark:border-darkHairline p-3.5">
+            <p class="font-mono text-[10px] uppercase tracking-wider font-bold text-muted dark:text-darkMuted mb-2">Why Neither Extreme Works</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs leading-relaxed">
+              <div class="pl-2.5 border-l-2 border-alert/60">
+                <strong class="block text-ink dark:text-darkInk font-semibold">Avoid Fast Scan + Jump to Qs</strong>
+                <span class="text-muted dark:text-darkMuted">Without a mental map, you must reread whole paragraphs.</span>
+              </div>
+              <div class="pl-2.5 border-l-2 border-alert/60">
+                <strong class="block text-ink dark:text-darkInk font-semibold">Avoid refusing to reread</strong>
+                <span class="text-muted dark:text-darkMuted">Unrealistic for CAT; traps hinge on single qualifiers (<span class="italic">mostly</span> vs. <span class="italic">solely</span>, <span class="italic">correlates</span> vs. <span class="italic">causes</span>).</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 space-y-4 text-xs sm:text-[13px] leading-relaxed">
+            <!-- Step 1: Rolling Elimination (Resolved Unified 4-RC Trigger) -->
+            <div class="flex gap-3">
+              <div class="font-mono text-[11px] font-bold text-varc bg-varc/10 w-6 h-6 rounded-md flex items-center justify-center shrink-0 mt-0.5">1</div>
+              <div>
+                <h4 class="font-semibold text-ink dark:text-darkInk">First paragraph: decide in 45–60s</h4>
+                <p class="text-muted dark:text-darkMuted mt-0.5">
+                  <strong>45–60s:</strong> judge the first paragraph, not the topic. Cannot state its point? Move on. Do not scan all passages upfront.<br><br><span data-plan="gate">Default to three readable passages.</span> If two passages fail the gate, use readable RCs and shift time to VA. Do not force extra RCs.
+                </p>
+              </div>
+            </div>
+
+            <!-- Step 2: Pass 1 -->
+            <div class="flex gap-3">
+              <div class="font-mono text-[11px] font-bold text-varc bg-varc/10 w-6 h-6 rounded-md flex items-center justify-center shrink-0 mt-0.5">2</div>
+              <div>
+                <h4 class="font-semibold text-ink dark:text-darkInk">Read (<span class="font-mono">3:00–3:30</span>): follow the argument</h4>
+                <ul class="text-muted dark:text-darkMuted mt-1 space-y-1 list-disc list-inside">
+                  <li>Read at a steady pace. On a confusing line, read on: the next sentence may clarify it. Reread briefly only if you lose the argument.</li>
+                  <li>Remember where names, dates and examples appear, not their details.</li>
+                  <li>Tag each paragraph's role in <strong class="text-ink dark:text-darkInk font-medium">3–5 words</strong> <span class="italic">(Old view &rarr; Critique &rarr; Evidence &rarr; Caveat)</span>.</li>
+                  <li>Read deliberately at <strong class="text-ink dark:text-darkInk font-medium">pivot words</strong> that signal argumentative shifts: <span class="font-mono text-[11px] text-varc">however, yet, ironically, although, despite, rather, paradoxically, admittedly, consequently</span>.</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Step 3: Answering -->
+            <div class="flex gap-3">
+              <div class="font-mono text-[11px] font-bold text-varc bg-varc/10 w-6 h-6 rounded-md flex items-center justify-center shrink-0 mt-0.5">3</div>
+              <div>
+                <h4 class="font-semibold text-ink dark:text-darkInk">Answer (<span class="font-mono">4:00–4:30</span>): check the evidence</h4>
+                <ul class="text-muted dark:text-darkMuted mt-1 space-y-1 list-disc list-inside">
+                  <li><strong class="text-ink dark:text-darkInk font-medium">Global Qs</strong> (Main Idea / Tone / Purpose / Structure): answer from your mental map; check evidence if needed. <strong>In practice:</strong> repeated rereading for the main idea means your first read needs work.</li>
+                  <li><strong class="text-ink dark:text-darkInk font-medium">Specific / EXCEPT:</strong> find the evidence; check all options for EXCEPT and read enough context to confirm qualifiers.</li><li><strong>Inference:</strong> use local evidence or combine premises across paragraphs. Ask what follows, not what merely sounds plausible. Aim for a 15–20s lookup; take longer if needed.</li>
+                  <li>Do not force all four answers. <strong>Three reliable answers can be better.</strong></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unified 45-Second 2-Option Deadlock Card (5 cols — De-duplicated) -->
+        <div class="print-card lg:col-span-5 bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline rounded-xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-hairline dark:border-darkHairline">
+              <h3 class="text-sm font-bold tracking-tight text-alert">45s Two-Option Deadlock</h3>
+              <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-alert/10 text-alert font-medium">4-Point Checklist</span>
+            </div>
+
+            <p class="mt-3 text-xs text-muted dark:text-darkMuted">
+              Two options left? Check these four traps:
+            </p>
+
+            <!-- Unified 4-Point Elimination Checklist -->
+            <ol class="mt-3 space-y-2.5 text-xs leading-relaxed">
+              <li class="p-2.5 rounded-lg bg-canvas dark:bg-darkCanvas border border-hairline dark:border-darkHairline">
+                <span class="font-mono font-bold text-alert mr-1.5">01</span>
+                <strong class="text-ink dark:text-darkInk">Extreme / Scope Shift:</strong>
+                <span class="text-muted dark:text-darkMuted"> Uses <span class="italic">only, always, never, solely, completely</span> when the author is cautious (<span class="italic">tends to, often, primarily</span>).</span>
+              </li>
+              <li class="p-2.5 rounded-lg bg-canvas dark:bg-darkCanvas border border-hairline dark:border-darkHairline">
+                <span class="font-mono font-bold text-alert mr-1.5">02</span>
+                <strong class="text-ink dark:text-darkInk">True outside the passage, unsupported inside:</strong>
+                <span class="text-muted dark:text-darkMuted"> May be true in real life, but the passage does not support it.</span>
+              </li>
+              <li class="p-2.5 rounded-lg bg-canvas dark:bg-darkCanvas border border-hairline dark:border-darkHairline">
+                <span class="font-mono font-bold text-alert mr-1.5">03</span>
+                <strong class="text-ink dark:text-darkInk">Changed meaning, tone or cause:</strong>
+                <span class="text-muted dark:text-darkMuted"> <span class="font-mono">correlates &ne; causes</span>; flips cause/effect; confuses critic vs. author; or mismatches tone (e.g., hostile/dismissive option when author is mildly skeptical).</span>
+              </li>
+              <li class="p-2.5 rounded-lg bg-canvas dark:bg-darkCanvas border border-hairline dark:border-darkHairline">
+                <span class="font-mono font-bold text-alert mr-1.5">04</span>
+                <strong class="text-ink dark:text-darkInk">Half-Right Trap:</strong>
+                <span class="text-muted dark:text-darkMuted"> One half is supported; the other is not.</span>
+              </li>
+            </ol>
+          </div>
+
+          <div class="mt-4 p-3 rounded-lg bg-alert/8 dark:bg-alert/20 border border-alert/30 flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-alert">Deadlock checkpoint</span>
+            <span class="font-mono text-xs font-bold text-ink dark:text-darkInk">45s → stop deliberating; flag unanswered</span>
+          </div>
+          <div class="mt-3 text-xs leading-relaxed text-muted dark:text-darkMuted" data-decision-steps><p><strong>During cleanup:</strong> save reliable answers and penalty-free TITA first.</p><div data-decision-grid><div><strong>Two genuinely equal choices?</strong><span>If time remains, consider an answer. Expected +1 under +3/−1 marking (0.5 × 3 − 0.5 × 1), not guaranteed.</span></div><div><strong>Weak elimination?</strong><span>Leave blank if confidence is low or accuracy is at risk. Clear accidental saved guesses.</span></div></div></div>
+        </div>
+      </div>
+        </div>
+      </details>
+
+      <!-- region:strategy-detail-va -->
+      <details data-strategy-detail="va" class="bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline rounded-xl">
+        <summary><span><strong>Verbal ability techniques</strong><small>Summary, completion, odd sentence and para jumbles</small></span></summary>
+        <div data-strategy-body>
+          <!-- 3. The 4 VA Playbooks + Accuracy Reality Check -->
+      <div class="print-card space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold uppercase tracking-wider text-muted dark:text-darkMuted">The 4 VA Playbooks</h3>
+          <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-varc/10 text-varc font-medium">Checkpoint: ~2:00 / question</span>
+        </div>
+
+        <!-- VA Accuracy Reality Check Strip -->
+        <div class="bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline rounded-xl p-4">
+          <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-hairline dark:border-darkHairline">
+            <span class="text-xs font-bold uppercase tracking-wider text-varc">VA: what to test in mocks</span>
+            <span class="font-mono text-[10px] text-muted dark:text-darkMuted">Compare your accuracy</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 text-xs leading-relaxed">
+            <div class="p-2.5 rounded-lg bg-canvas dark:bg-darkCanvas border border-hairline dark:border-darkHairline">
+              <span class="inline-block font-mono text-[10px] font-bold uppercase text-dilr mb-1">1. Possible strengths</span>
+              <p class="text-muted dark:text-darkMuted">
+                <strong class="text-ink dark:text-darkInk">Para Summary &amp; Para Completion</strong> (MCQs) — Para Completion gives an ordered paragraph. Test your accuracy in mocks.
+              </p>
+            </div>
+            <div class="p-2.5 rounded-lg bg-canvas dark:bg-darkCanvas border border-hairline dark:border-darkHairline">
+              <span class="inline-block font-mono text-[10px] font-bold uppercase text-varc mb-1">2. No negative marking</span>
+              <p class="text-muted dark:text-darkMuted">
+                <strong class="text-ink dark:text-darkInk">Odd One Out</strong> (TITA, 0 penalty) — find the sentence that breaks the paragraph's focus; no exact order needed.
+              </p>
+            </div>
+            <div class="p-2.5 rounded-lg bg-canvas dark:bg-darkCanvas border border-hairline dark:border-darkHairline">
+              <span class="inline-block font-mono text-[10px] font-bold uppercase text-qa mb-1">3. Exact sequence</span>
+              <p class="text-muted dark:text-darkMuted">
+                <strong class="text-ink dark:text-darkInk">Para Jumbles</strong> (TITA, 0 penalty) — all-or-nothing (flipping 1 pair like <span class="font-mono">2413</span> vs <span class="font-mono">2143</span> = <span class="font-mono">0</span>); prioritise viable questions with an approximate <span class="font-mono">2:00</span> checkpoint; a wrong answer earns no marks under the recent pattern.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2x2 VA Playbook Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Para Summary -->
+          <div class="bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline rounded-xl p-5">
+            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-hairline dark:border-darkHairline">
+              <h4 class="font-bold text-sm">1. Para Summary</h4>
+              <div class="flex items-center gap-1.5 font-mono text-[10px]">
+                <span class="px-2 py-0.5 rounded bg-alert/10 text-alert font-semibold">MCQ -1</span>
+                <span class="px-2 py-0.5 rounded bg-dilr/10 text-dilr font-semibold">Structural anchors</span>
+              </div>
+            </div>
+            <ul class="mt-3 space-y-1.5 text-xs text-muted dark:text-darkMuted leading-relaxed">
+              <li><strong class="text-ink dark:text-darkInk">Method:</strong> Read the paragraph once like a miniature RC, then state <span class="font-mono text-[11px]">Subject + Core Claim + Contrast/Condition</span> mentally before viewing options.</li>
+              <li><strong class="text-ink dark:text-darkInk">Trigger:</strong> Preserve <em>both sides</em> of any pivot word (<span class="italic">however, yet, although</span>).</li>
+              <li><strong class="text-ink dark:text-darkInk">Trap:</strong> An option focuses on an example, drops a qualification or adds an outside opinion.</li>
+            </ul>
+          </div>
+
+          <!-- Para Completion -->
+          <div class="bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline rounded-xl p-5">
+            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-hairline dark:border-darkHairline">
+              <h4 class="font-bold text-sm">2. Para Completion</h4>
+              <div class="flex items-center gap-1.5 font-mono text-[10px]">
+                <span class="px-2 py-0.5 rounded bg-alert/10 text-alert font-semibold">MCQ -1</span>
+                <span class="px-2 py-0.5 rounded bg-dilr/10 text-dilr font-semibold">Structural anchors</span>
+              </div>
+            </div>
+            <ul class="mt-3 space-y-1.5 text-xs text-muted dark:text-darkMuted leading-relaxed">
+              <li><strong class="text-ink dark:text-darkInk">Method:</strong> Read the <strong>missing sentence FIRST</strong> for links to earlier text (<span class="italic">this, such, they, however, instead</span>) and links to what follows.</li>
+              <li><strong class="text-ink dark:text-darkInk">Trigger:</strong> Find the gap. Check both links: <span class="font-mono text-[11px]">[Before] + [Insert] + [After]</span>.</li>
+              <li><strong class="text-ink dark:text-darkInk">Trap:</strong> Fits the previous sentence but breaks the next sentence's logic or pronouns.</li>
+            </ul>
+          </div>
+
+          <!-- Odd Sentence Out -->
+          <div class="bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline rounded-xl p-5">
+            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-hairline dark:border-darkHairline">
+              <h4 class="font-bold text-sm">3. Odd Sentence Out</h4>
+              <div class="flex items-center gap-1.5 font-mono text-[10px]">
+                <span class="px-2 py-0.5 rounded bg-varc/10 text-varc font-semibold">TITA 0</span>
+                <span class="px-2 py-0.5 rounded bg-dilr/10 text-dilr font-semibold">Penalty-free opportunity</span>
+              </div>
+            </div>
+            <ul class="mt-3 space-y-1.5 text-xs text-muted dark:text-darkMuted leading-relaxed">
+              <li><strong class="text-ink dark:text-darkInk">Method:</strong> Build the <strong>4-sentence coherent paragraph</strong> first (find 3 sharing exact subject + angle).</li>
+              <li><strong class="text-ink dark:text-darkInk">Trigger:</strong> Separate <strong>Topic</strong> from <strong>Scope</strong>; sanity-check by sequencing the remaining 4 lines.</li>
+              <li><strong class="text-ink dark:text-darkInk">Trap:</strong> Shared words can hide a different focus.</li>
+            </ul>
+          </div>
+
+          <!-- Para Jumbles -->
+          <div class="bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline rounded-xl p-5">
+            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-hairline dark:border-darkHairline">
+              <h4 class="font-bold text-sm">4. Para Jumbles</h4>
+              <div class="flex items-center gap-1.5 font-mono text-[10px]">
+                <span class="px-2 py-0.5 rounded bg-varc/10 text-varc font-semibold">TITA 0</span>
+                <span class="px-2 py-0.5 rounded bg-qa/10 text-qa font-semibold">Time checkpoint</span>
+              </div>
+            </div>
+            <ul class="mt-3 space-y-1.5 text-xs text-muted dark:text-darkMuted leading-relaxed">
+              <li><strong class="text-ink dark:text-darkInk">Method:</strong> Find sentence pairs that must go together before choosing the opener.</li>
+              <li><strong class="text-ink dark:text-darkInk">Triggers:</strong> <span class="font-mono text-[11px]">Noun &rarr; Pronoun</span>, <span class="font-mono text-[11px]">Cause &rarr; Effect</span>, <span class="font-mono text-[11px]">Claim &rarr; Contrast</span>, <span class="font-mono text-[11px]">General &rarr; Example</span>, <span class="font-mono text-[11px]">Full form &rarr; Acronym</span>, <span class="font-mono text-[11px]">Earlier &rarr; Later</span> (chronology). Test each pair against the whole paragraph.</li>
+              <li><strong class="text-ink dark:text-darkInk">Checkpoint:</strong> At about <span class="font-mono text-alert font-semibold">2:00</span>, move on if stuck. Save a defensible sequence if actual marking is penalty-free; otherwise weigh confidence. Revisit estimates after stronger questions.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+        </div>
+      </details>
+
+      <!-- region:strategy-detail-varc-pattern -->
+      <details data-strategy-detail="varc-pattern" class="bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline rounded-xl">
+        <summary><span><strong>Recent question pattern and marking</strong><small>Historical distribution and question types</small></span></summary>
+        <div data-strategy-body>
+          <!-- 4. Compact VARC Pattern & Marking Matrix -->
+      <div class="print-card bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline rounded-xl overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-hairline dark:border-darkHairline flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-muted dark:text-darkMuted">Recent VARC question types and marks</h3>
+          <span class="text-[11px] font-mono text-varc font-medium">CAT 2025 Slot 1 example. The counts below describe that paper. RC and VA may be interspersed. Prioritise available penalty-free TITA questions without sacrificing clearer marks.</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table data-responsive-table role="table" class="w-full text-left text-xs border-collapse">
+            <thead role="rowgroup">
+              <tr role="row" class="bg-canvas dark:bg-darkCanvas border-b border-hairline dark:border-darkHairline font-mono text-[10px] uppercase tracking-wider text-muted dark:text-darkMuted">
+                <th role="columnheader" scope="col" class="py-2.5 px-5 font-semibold">Question Type</th>
+                <th role="columnheader" scope="col" class="py-2.5 px-4 font-semibold">Count</th>
+                <th role="columnheader" scope="col" class="py-2.5 px-4 font-semibold">Format &amp; Penalty</th>
+                <th role="columnheader" scope="col" class="py-2.5 px-5 font-semibold">Core Focus &amp; CAT 2025 Nuance</th>
+              </tr>
+            </thead>
+            <tbody role="rowgroup" class="divide-y divide-hairline dark:divide-darkHairline">
+              <tr role="row">
+                <td role="cell" data-cell-label="Question Type" class="py-2.5 px-5 font-semibold whitespace-nowrap"><div data-cell-value>Reading Comprehension</div></td>
+                <td role="cell" data-cell-label="Count" class="py-2.5 px-4 font-mono whitespace-nowrap"><div data-cell-value>16 (4&times;4)</div></td>
+                <td role="cell" data-cell-label="Format &amp; Penalty" class="py-2.5 px-4 font-mono whitespace-nowrap"><div data-cell-value><span class="px-1.5 py-0.5 rounded bg-alert/10 text-alert">MCQ (-1)</span></div></td>
+                <td role="cell" data-cell-label="Core Focus &amp; CAT 2025 Nuance" class="py-2.5 px-5 text-muted dark:text-darkMuted"><div data-cell-value>Inference, Main Idea, Tone, Assumption/Application. <strong class="text-ink dark:text-darkInk font-medium">CAT 2025 Slot 1 also tested contextual vocab-in-application inside an RC.</strong></div></td>
+              </tr>
+              <tr role="row">
+                <td role="cell" data-cell-label="Question Type" class="py-2.5 px-5 font-semibold whitespace-nowrap"><div data-cell-value>Para Jumbles</div></td>
+                <td role="cell" data-cell-label="Count" class="py-2.5 px-4 font-mono whitespace-nowrap"><div data-cell-value>2</div></td>
+                <td role="cell" data-cell-label="Format &amp; Penalty" class="py-2.5 px-4 font-mono whitespace-nowrap"><div data-cell-value><span class="px-1.5 py-0.5 rounded bg-varc/10 text-varc">TITA (No -1)</span></div></td>
+                <td role="cell" data-cell-label="Core Focus &amp; CAT 2025 Nuance" class="py-2.5 px-5 text-muted dark:text-darkMuted"><div data-cell-value>Rearrange to coherent paragraph. <strong class="text-ink dark:text-darkInk font-medium">Returned in CAT 2025 after being dropped in CAT 2024.</strong></div></td>
+              </tr>
+              <tr role="row">
+                <td role="cell" data-cell-label="Question Type" class="py-2.5 px-5 font-semibold whitespace-nowrap"><div data-cell-value>Odd Sentence Out</div></td>
+                <td role="cell" data-cell-label="Count" class="py-2.5 px-4 font-mono whitespace-nowrap"><div data-cell-value>2</div></td>
+                <td role="cell" data-cell-label="Format &amp; Penalty" class="py-2.5 px-4 font-mono whitespace-nowrap"><div data-cell-value><span class="px-1.5 py-0.5 rounded bg-varc/10 text-varc">TITA (No -1)</span></div></td>
+                <td role="cell" data-cell-label="Core Focus &amp; CAT 2025 Nuance" class="py-2.5 px-5 text-muted dark:text-darkMuted"><div data-cell-value>Identify the 1 sentence out of 5 that breaks the coherent paragraph.</div></td>
+              </tr>
+              <tr role="row">
+                <td role="cell" data-cell-label="Question Type" class="py-2.5 px-5 font-semibold whitespace-nowrap"><div data-cell-value>Para Summary</div></td>
+                <td role="cell" data-cell-label="Count" class="py-2.5 px-4 font-mono whitespace-nowrap"><div data-cell-value>2</div></td>
+                <td role="cell" data-cell-label="Format &amp; Penalty" class="py-2.5 px-4 font-mono whitespace-nowrap"><div data-cell-value><span class="px-1.5 py-0.5 rounded bg-alert/10 text-alert">MCQ (-1)</span></div></td>
+                <td role="cell" data-cell-label="Core Focus &amp; CAT 2025 Nuance" class="py-2.5 px-5 text-muted dark:text-darkMuted"><div data-cell-value>Pick the option capturing central claim without distortion or omission.</div></td>
+              </tr>
+              <tr role="row">
+                <td role="cell" data-cell-label="Question Type" class="py-2.5 px-5 font-semibold whitespace-nowrap"><div data-cell-value>Para Completion</div></td>
+                <td role="cell" data-cell-label="Count" class="py-2.5 px-4 font-mono whitespace-nowrap"><div data-cell-value>2</div></td>
+                <td role="cell" data-cell-label="Format &amp; Penalty" class="py-2.5 px-4 font-mono whitespace-nowrap"><div data-cell-value><span class="px-1.5 py-0.5 rounded bg-alert/10 text-alert">MCQ (-1)</span></div></td>
+                <td role="cell" data-cell-label="Core Focus &amp; CAT 2025 Nuance" class="py-2.5 px-5 text-muted dark:text-darkMuted"><div data-cell-value>Place a full missing sentence (not just a phrase) into 1 of 4 numbered blanks.</div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+        </div>
+      </details>
+
+      
+      </div>

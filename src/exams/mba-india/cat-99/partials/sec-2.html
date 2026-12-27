@@ -1,0 +1,241 @@
+      <div data-profile-view="cat" hidden class="space-y-6">
+<div class="hidden print-show-heading pb-2 border-b border-qa/30 mb-4">
+        <h2 class="text-xl font-bold text-qa">04. QA — Question selection and solving</h2>
+      </div>
+
+      <!-- 1. QA Header & Visual 40-Minute Rolling Triage Bar -->
+      <div class="print-card bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline border-t-4 border-t-qa rounded-xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-hairline dark:border-darkHairline">
+          <div>
+            <span class="font-mono text-[11px] uppercase tracking-wider text-qa font-semibold">Quantitative Ability (QA) &middot; recent pattern: 22 questions / 40 minutes</span>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Build toward <span data-plan="qaCorrect"></span> answers (<span data-plan="qaMarks"></span>)</h2>
+            <p class="mt-1.5 font-mono text-[11px] text-muted dark:text-darkMuted">
+              Recent-paper estimates: Arithmetic 7–9 and Algebra 4–8 questions depending on slot and classification; Number System may offer additional opportunities. Verify actual counts and marking on exam day.
+            </p>
+          </div>
+          <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-qa/10 text-qa font-semibold self-start sm:self-auto shrink-0">Assess questions as you go</span>
+        </div>
+
+        <!-- 3-Round Triage Bar -->
+        <div class="mt-4">
+          <div data-mobile-clock class="flex w-full h-12 rounded-lg overflow-hidden border border-hairline dark:border-darkHairline gap-px bg-hairline dark:bg-darkHairline">
+            <div data-fixed-segment="qa:0" class="bg-qa text-white font-mono text-xs font-semibold flex flex-col items-center justify-center px-2 text-center"><span data-clock-label></span><span data-clock-time></span></div>
+            <div data-fixed-segment="qa:1" class="bg-qa/75 text-white font-mono text-xs font-semibold flex flex-col items-center justify-center px-2 text-center"><span data-clock-label></span><span data-clock-time></span></div>
+            <div data-fixed-segment="qa:2" class="bg-qa/25 text-qa dark:text-amber-300 font-mono text-xs font-semibold flex flex-col items-center justify-center px-1 text-center"><span data-clock-label></span><span data-clock-time></span></div>
+          </div>
+
+          <div class="mt-3 grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+            <div class="p-3 rounded-lg bg-canvas dark:bg-darkCanvas border border-hairline dark:border-darkHairline">
+              <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] font-bold text-qa mb-1">
+                <span>ROUND 1 · <span data-plan="qaTime0"></span></span>
+                <span><span data-plan="qaRule0"></span></span>
+              </div>
+              <p class="text-muted dark:text-darkMuted leading-relaxed" data-plan="qaCaption0"></p>
+            </div>
+            <div class="p-3 rounded-lg bg-canvas dark:bg-darkCanvas border border-hairline dark:border-darkHairline">
+              <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] font-bold text-qa mb-1">
+                <span>ROUND 2 · <span data-plan="qaTime1"></span></span>
+                <span><span data-plan="qaRule1"></span></span>
+              </div>
+              <p class="text-muted dark:text-darkMuted leading-relaxed" data-plan="qaCaption1"></p>
+            </div>
+            <div class="p-3 rounded-lg bg-canvas dark:bg-darkCanvas border border-hairline dark:border-darkHairline">
+              <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] font-bold text-qa mb-1">
+                <span>ROUND 3 · <span data-plan="qaTime2"></span></span>
+                <span>Optional extra + TITA sweep</span>
+              </div>
+              <p class="text-muted dark:text-darkMuted leading-relaxed" data-plan="qaCaption2"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- region:qa-skip-routing | Explicit skip classifications -->
+      <section class="print-card bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline rounded-xl p-5 sm:p-6" aria-labelledby="qa-skip-title">
+        <h3 id="qa-skip-title" class="text-sm font-semibold text-qa">QA: what to skip and revisit</h3>
+        <ul class="mt-1 text-xs text-muted dark:text-darkMuted" data-read-steps><li><strong>At minute <span data-plan="qaFirstEnd"></span>, if questions remain unseen:</strong> assess them before revisiting L/I.</li><li><strong>By minute <span data-plan="qaSecondEnd"></span>:</strong> aim to see every question. Protect near-complete answers and cleanup.</li><li><strong>Navigation:</strong> use the question palette; note numbers only if useful.</li></ul>
+        <div class="overflow-x-auto mt-3">
+          <table data-responsive-table role="table" class="w-full text-left text-xs border-collapse">
+            <thead role="rowgroup"><tr role="row" class="text-muted dark:text-darkMuted"><th role="columnheader" scope="col" class="px-2.5 py-2">Skip class</th><th role="columnheader" scope="col" class="px-2.5 py-2">Signal</th><th role="columnheader" scope="col" class="px-2.5 py-2">Action</th></tr></thead>
+            <tbody role="rowgroup">
+              <tr role="row" class="border-t border-hairline dark:border-darkHairline"><td role="cell" data-cell-label="Skip class" class="px-2.5 py-2 font-semibold text-qa align-top"><div data-cell-value>L · Solvable but lengthy</div></td><td role="cell" data-cell-label="Signal" class="px-2.5 py-2 align-top"><div data-cell-value>Clear method; needs more time.</div></td><td role="cell" data-cell-label="Action" class="px-2.5 py-2 align-top"><div data-cell-value>Mark unanswered for review. R2 high priority.</div></td></tr>
+              <tr role="row" class="border-t border-hairline dark:border-darkHairline"><td role="cell" data-cell-label="Skip class" class="px-2.5 py-2 font-semibold text-qa align-top"><div data-cell-value>I · Calculation incomplete</div></td><td role="cell" data-cell-label="Signal" class="px-2.5 py-2 align-top"><div data-cell-value>Useful work already done.</div></td><td role="cell" data-cell-label="Action" class="px-2.5 py-2 align-top"><div data-cell-value>Mark unanswered for review. R2 high priority; finish first if near completion.</div></td></tr>
+              <tr role="row" class="border-t border-hairline dark:border-darkHairline"><td role="cell" data-cell-label="Skip class" class="px-2.5 py-2 font-semibold align-top"><div data-cell-value>U · Method uncertain</div></td><td role="cell" data-cell-label="Signal" class="px-2.5 py-2 align-top"><div data-cell-value>Possible method; no clear setup.</div></td><td role="cell" data-cell-label="Action" class="px-2.5 py-2 align-top"><div data-cell-value>Low priority; mark only if there is a credible avenue. Revisit after L/I.</div></td></tr>
+              <tr role="row" class="border-t border-hairline dark:border-darkHairline"><td role="cell" data-cell-label="Skip class" class="px-2.5 py-2 font-semibold text-alert align-top"><div data-cell-value>X · Conceptual gap / unfamiliar geometry</div></td><td role="cell" data-cell-label="Signal" class="px-2.5 py-2 align-top"><div data-cell-value>No method, or unfamiliar technique.</div></td><td role="cell" data-cell-label="Action" class="px-2.5 py-2 align-top"><div data-cell-value>Leave blank and unflagged. Do not revisit to solve.</div></td></tr>
+              <tr role="row" class="border-t border-hairline dark:border-darkHairline"><td role="cell" data-cell-label="Skip class" class="px-2.5 py-2 font-semibold text-dilr align-top"><div data-cell-value>T · Unsolved TITA</div></td><td role="cell" data-cell-label="Signal" class="px-2.5 py-2 align-top"><div data-cell-value>Type-in-the-answer question, incomplete solution.</div></td><td role="cell" data-cell-label="Action" class="px-2.5 py-2 align-top"><div data-cell-value>If penalty-free, estimate in cleanup. T can also be L/I/U/X; no extra solving time.</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-3 text-xs leading-relaxed"><strong>Round 2:</strong> unseen → L/I (best chance first) → U. <strong>Round 3:</strong> check saved answers, then TITA; extra questions only if time remains. Clear accidental MCQ guesses before marking for review.</p>
+      </section>
+
+      <!-- region:strategy-detail-qa-rules -->
+      <details data-strategy-detail="qa-rules" open class="bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline rounded-xl">
+        <summary><span><strong>Quantitative execution rules</strong><small>Ignition, arithmetic, geometry, algebra and verification</small></span></summary>
+        <div data-strategy-body>
+          <!-- 2. 6 Mechanical Rules (Balanced 3x2 Desktop Grid Including Calculator Discipline) -->
+      <div class="print-card">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-semibold uppercase tracking-wider text-muted dark:text-darkMuted">Six rules for solving QA</h3>
+          <span class="font-mono text-[11px] text-qa font-medium">Execution Discipline</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Rule 1 -->
+          <div class="bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline border-t-2 border-t-alert rounded-xl p-4">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="font-mono text-xs font-bold text-alert bg-alert/10 px-2 py-0.5 rounded">01</span>
+              <h4 class="font-bold text-xs sm:text-sm"><span data-plan="qaIgnition"></span> ignition &amp; <span data-plan="qaRound1"></span> checkpoint</h4>
+            </div>
+            <p class="text-xs text-muted dark:text-darkMuted leading-relaxed">
+              By <strong class="font-mono text-ink dark:text-darkInk" data-plan="qaIgnition"></strong>, identify a definite method, equation, ratio or conceptual route. If none, classify U/X and move on. In R1, reassess at <strong class="font-mono text-alert" data-plan="qaRound1"></strong>; briefly extend only if completion is imminent. Mark L/I or genuinely viable U for review; leave dead skips unflagged.
+            </p>
+          </div>
+
+          <!-- Rule 2 -->
+          <div class="bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline border-t-2 border-t-qa rounded-xl p-4">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="font-mono text-xs font-bold text-qa bg-qa/10 px-2 py-0.5 rounded">02</span>
+              <h4 class="font-bold text-xs sm:text-sm">Do not skip arithmetic by length</h4>
+            </div>
+            <p class="text-xs text-muted dark:text-darkMuted leading-relaxed">
+              <strong>Read the first two lines</strong> of arithmetic questions in Round 1 before skipping. Write useful variables, ratios, timelines and clues. Length alone tells you little about difficulty.
+            </p>
+          </div>
+
+          <!-- Rule 3 -->
+          <div class="bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline border-t-2 border-t-alert rounded-xl p-4">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="font-mono text-xs font-bold text-alert bg-alert/10 px-2 py-0.5 rounded">03</span>
+              <h4 class="font-bold text-xs sm:text-sm">Geometry: take easy questions</h4>
+            </div>
+            <p class="text-xs text-muted dark:text-darkMuted leading-relaxed">
+              <strong>Defer complex geometry</strong> if no clear method. Take direct mensuration, similarity, Pythagoras or basic circle questions. Classify L/I/U/X by actual method, not topic alone.
+            </p>
+          </div>
+
+          <!-- Rule 4 -->
+          <div class="bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline border-t-2 border-t-qa rounded-xl p-4">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="font-mono text-xs font-bold text-qa bg-qa/10 px-2 py-0.5 rounded">04</span>
+              <h4 class="font-bold text-xs sm:text-sm">Algebra Speed Discipline</h4>
+            </div>
+            <p class="text-xs text-muted dark:text-darkMuted leading-relaxed">
+              Use familiar methods for progressions and linear/quadratic equations. Try substitutions (<span class="font-mono text-[11px]">n=1,2</span> or <span class="font-mono text-[11px]">x=0,1,-1</span>) or inequality boundaries only if the method is clear within <span class="font-mono">15s</span>. Check the domain and whether endpoints are included.
+            </p>
+          </div>
+
+          <!-- Rule 5 -->
+          <div class="bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline border-t-2 border-t-dilr rounded-xl p-4">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="font-mono text-xs font-bold text-dilr bg-dilr/10 px-2 py-0.5 rounded">05</span>
+              <h4 class="font-bold text-xs sm:text-sm">Final answer audit (about 15 seconds)</h4>
+            </div>
+            <p class="text-xs text-muted dark:text-darkMuted leading-relaxed">
+              Before saving, check the requested value, unit, sign, domain and format. Watch for <span class="font-mono text-ink dark:text-darkInk">x</span> vs <span class="font-mono text-ink dark:text-darkInk">2x</span>, <em>"time taken by B alone"</em>, or <em>"% more than"</em> before submitting.
+            </p>
+          </div>
+
+          <!-- Rule 6 (NEW: When to use the calculator) -->
+          <div class="bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline border-t-2 border-t-qa rounded-xl p-4">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="font-mono text-xs font-bold text-qa bg-qa/10 px-2 py-0.5 rounded">06</span>
+              <h4 class="font-bold text-xs sm:text-sm">When to use the calculator</h4>
+            </div>
+            <p class="text-xs text-muted dark:text-darkMuted leading-relaxed">
+              Paper for simple sums and ratios. Calculator for difficult division, powers or totals if faster or safer.
+            </p>
+          </div>
+        </div>
+      </div>
+        </div>
+      </details>
+
+      <!-- region:strategy-detail-qa-priorities -->
+      <details data-strategy-detail="qa-priorities" class="bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline rounded-xl">
+        <summary><span><strong>Topic priorities and solvable pool</strong><small>Historical estimates and personal revision tiers</small></span></summary>
+        <div data-strategy-body>
+          <!-- 3. Topic Revision Priority & Solvable Pool Table -->
+      <div class="print-card bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline rounded-xl overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-hairline dark:border-darkHairline flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-muted dark:text-darkMuted">Topic priorities and estimated solvable questions</h3>
+          <span class="font-mono text-[11px] text-qa font-semibold">Aim to find 13–15 solvable questions; aim for 12 attempts</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table data-responsive-table role="table" class="w-full text-left text-xs border-collapse">
+            <thead role="rowgroup">
+              <tr role="row" class="bg-canvas dark:bg-darkCanvas border-b border-hairline dark:border-darkHairline font-mono text-[10px] uppercase tracking-wider text-muted dark:text-darkMuted">
+                <th role="columnheader" scope="col" class="py-2.5 px-5 font-semibold">Tier</th>
+                <th role="columnheader" scope="col" class="py-2.5 px-4 font-semibold">Topics</th>
+                <th role="columnheader" scope="col" class="py-2.5 px-4 font-semibold whitespace-nowrap">Typical Supply</th>
+                <th role="columnheader" scope="col" class="py-2.5 px-5 font-semibold whitespace-nowrap">Solvable Pool</th>
+              </tr>
+            </thead>
+            <tbody role="rowgroup" class="divide-y divide-hairline dark:divide-darkHairline">
+              <tr role="row">
+                <td role="cell" data-cell-label="Tier" class="py-3 px-5 whitespace-nowrap"><div data-cell-value>
+                  <span class="inline-block font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-qa text-white">PRIORITY 1</span>
+                  <span class="block text-[10px] text-muted dark:text-darkMuted mt-0.5">Non-negotiable</span>
+                </div></td>
+                <td role="cell" data-cell-label="Topics" class="py-3 px-4 font-medium"><div data-cell-value>Arithmetic <span class="text-muted dark:text-darkMuted font-normal">(Ratios, percentages, profit/loss/discount, mixtures, averages, time/speed/distance, time/work, simple/compound interest)</span></div></td>
+                <td role="cell" data-cell-label="Typical Supply" class="py-3 px-4 font-mono text-muted dark:text-darkMuted whitespace-nowrap"><div data-cell-value>7–9 Qs</div></td>
+                <td role="cell" data-cell-label="Solvable Pool" class="py-3 px-5 font-mono font-bold text-ink dark:text-darkInk whitespace-nowrap"><div data-cell-value>5–7 Qs</div></td>
+              </tr>
+              <tr role="row">
+                <td role="cell" data-cell-label="Tier" class="py-3 px-5 whitespace-nowrap"><div data-cell-value>
+                  <span class="inline-block font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-qa/20 text-qa">PRIORITY 2</span>
+                  <span class="block text-[10px] text-muted dark:text-darkMuted mt-0.5">Fast Tactical Wins</span>
+                </div></td>
+                <td role="cell" data-cell-label="Topics" class="py-3 px-4 font-medium"><div data-cell-value>Logs &amp; Exponents, Number Theory <span class="text-muted dark:text-darkMuted font-normal">(especially factors/digits)</span>, Mensuration</div></td>
+                <td role="cell" data-cell-label="Typical Supply" class="py-3 px-4 font-mono text-muted dark:text-darkMuted whitespace-nowrap"><div data-cell-value>4–6 Qs</div></td>
+                <td role="cell" data-cell-label="Solvable Pool" class="py-3 px-5 font-mono font-bold text-ink dark:text-darkInk whitespace-nowrap"><div data-cell-value>3–4 Qs</div></td>
+              </tr>
+              <tr role="row">
+                <td role="cell" data-cell-label="Tier" class="py-3 px-5 whitespace-nowrap"><div data-cell-value>
+                  <span class="inline-block font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-dilr/15 text-dilr">PRIORITY 3</span>
+                  <span class="block text-[10px] text-muted dark:text-darkMuted mt-0.5">The Buffer Bridge</span>
+                </div></td>
+                <td role="cell" data-cell-label="Topics" class="py-3 px-4 font-medium"><div data-cell-value>Core Algebra <span class="text-muted dark:text-darkMuted font-normal">(Linear/Quadratic, Inequalities/Modulus, arithmetic/geometric progressions)</span></div></td>
+                <td role="cell" data-cell-label="Typical Supply" class="py-3 px-4 font-mono text-muted dark:text-darkMuted whitespace-nowrap"><div data-cell-value>3–5 Qs</div></td>
+                <td role="cell" data-cell-label="Solvable Pool" class="py-3 px-5 font-mono font-bold text-ink dark:text-darkInk whitespace-nowrap"><div data-cell-value>2–4 Qs</div></td>
+              </tr>
+              <tr role="row">
+                <td role="cell" data-cell-label="Tier" class="py-3 px-5 whitespace-nowrap"><div data-cell-value>
+                  <span class="inline-block font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-canvas dark:bg-darkCanvas border border-hairline dark:border-darkHairline text-muted dark:text-darkMuted">LOW PRIORITY</span>
+                </div></td>
+                <td role="cell" data-cell-label="Topics" class="py-3 px-4 font-medium"><div data-cell-value>Functions &amp; Maxima-Minima <span class="text-muted dark:text-darkMuted font-normal">(arithmetic–geometric mean inequality, quadratic vertices, basic composite and greatest-integer (floor) functions; defer deep graph transformations)</span></div></td>
+                <td role="cell" data-cell-label="Typical Supply" class="py-3 px-4 font-mono text-muted dark:text-darkMuted whitespace-nowrap"><div data-cell-value>1–2 Qs</div></td>
+                <td role="cell" data-cell-label="Solvable Pool" class="py-3 px-5 font-mono font-semibold text-muted dark:text-darkMuted whitespace-nowrap"><div data-cell-value>1 Q</div></td>
+              </tr>
+              <tr role="row" class="bg-alert/[0.02] dark:bg-alert/[0.06]">
+                <td role="cell" data-cell-label="Tier" class="py-3 px-5 whitespace-nowrap align-top"><div data-cell-value>
+                  <span class="inline-block font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-alert/10 text-alert">SKIP / BASELINE</span>
+                </div></td>
+                <td role="cell" data-cell-label="Topics" class="py-3 px-4"><div data-cell-value>
+                  <span class="font-medium text-muted dark:text-darkMuted block">Geometry and counting (permutations/combinations)</span>
+                  <span class="text-[11px] text-muted dark:text-darkMuted mt-1 block leading-relaxed">
+                    For Geometry, prefer familiar direct methods (triangle similarity, Pythagoras, circle basics) when the actual route is clear; do not reject an easy question by topic or a rigid one-minute limit.
+                  </span>
+                </div></td>
+                <td role="cell" data-cell-label="Typical Supply" class="py-3 px-4 font-mono text-muted dark:text-darkMuted whitespace-nowrap align-top"><div data-cell-value>3–4 Qs</div></td>
+                <td role="cell" data-cell-label="Solvable Pool" class="py-3 px-5 font-mono text-muted dark:text-darkMuted whitespace-nowrap align-top"><div data-cell-value>0–1 Q</div></td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr role="row" class="bg-canvas dark:bg-darkCanvas border-t border-hairline dark:border-darkHairline font-mono text-[11px]">
+                <td role="cell" data-summary-cell colspan="3" class="py-3 px-5 text-muted dark:text-darkMuted"><div data-cell-value>
+                  <strong class="text-ink dark:text-darkInk">Why include core algebra?</strong> Priority 1 + 2 = <strong class="text-ink dark:text-darkInk">8–11 Qs</strong> (too tight) &rarr; Adding Priority 3 Core Algebra expands the estimated pool:
+                </div></td>
+                <td role="cell" data-cell-label="Solvable Pool" class="py-3 px-5 font-bold text-qa whitespace-nowrap"><div data-cell-value>10–15 estimated; aim 13–15</div></td>
+              </tr>
+            </tfoot>
+          </table>
+        <p class="px-5 py-3 text-xs text-muted dark:text-darkMuted border-t border-hairline dark:border-darkHairline">Past papers: geometry/mensuration and modern mathematics roughly 2–3 questions each. Counts vary by slot and topic grouping. These overlap the table; do not add them or treat them as a 2026 forecast.</p>
+        </div>
+      </div>
+        </div>
+      </details>
+
+      
+      </div>

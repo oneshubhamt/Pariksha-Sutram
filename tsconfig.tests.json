@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "types": [
+      "node"
+    ],
+    "allowImportingTsExtensions": true
+  },
+  "include": [
+    "src/ts/**/*.ts",
+    "src/exams/**/*.ts",
+    "tests/**/*.ts"
+  ]
+}

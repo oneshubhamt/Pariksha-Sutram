@@ -1,10 +1,10 @@
 'use strict';
-// Development-only runner. See tests/visual-matrix.cjs for the coverage policy.
+// Development-only runner targeting dist/exam-playbook.html. See tests/visual/visual-matrix.cjs for the coverage policy.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),crypto=require('node:crypto');
 const {pathToFileURL}=require('node:url');
 const matrix=require('./visual-matrix.cjs'),{audit}=require('./visual-audit.cjs'),{writeReport}=require('./visual-report.cjs');
 const {runJourney}=require('./visual-journeys.cjs'),{visual,boundary}=require('./visual-screens.cjs');
-const input=path.resolve(__dirname,'../index.html'),output=path.resolve(process.env.CAT_SCREENSHOTS||path.join(__dirname,'../artifacts/mobile'));
+const input=path.resolve(__dirname,'../../dist/exam-playbook.html'),output=path.resolve(process.env.CAT_SCREENSHOTS||path.join(__dirname,'../../artifacts/mobile'));
 const tier=process.env.CAT_TIER||'core',plan=matrix.select(tier,process.env.CAT_ENGINE||'',process.env.CAT_PROFILE||'');
 const descriptors=[...plan.visual.map(p=>({...p,kind:'visual'})),...plan.stateful.map(p=>({...p,kind:'journey'})),...(plan.boundary?[{id:'boundaries',kind:'boundary',engine:'chromium',width:639,height:900,theme:'light',reason:'Both sides of responsive breakpoints and short landscape'}]:[])];
 const report={version:2,tier,platform:process.platform,arch:process.arch,commit:process.env.GITHUB_SHA||'local',startedAt:new Date().toISOString(),planned:descriptors,scenarios:[]};

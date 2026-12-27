@@ -1,0 +1,48 @@
+/* Multi-exam profile selector, modal, and XAT/custom layout additions */
+#btn-exam-profile{min-height:44px;min-width:44px}
+.xat-order-btn{min-height:44px;min-width:0;white-space:normal;text-align:center;line-height:1.3}
+.xat-chk,.cat-chk,.custom-chk{width:20px;height:20px;flex-shrink:0}
+[data-xat-mode-switch]{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,460px);flex-shrink:0;align-items:stretch;gap:4px}
+#xat-master-bar > .text-white,#xat-valr-bar > .text-white{background-color:#384FC0}
+#xat-dm-bar > .text-white{background-color:#0F766E}
+#xat-qadi-bar > .text-white{background-color:#92400E}
+#xat-master-bar > [data-accent="dilr"].text-white{background-color:#0F766E}
+#xat-master-bar > [data-accent="qa"].text-white{background-color:#92400E}
+#xat-master-bar > [data-accent="ink"].text-white{background-color:#1A1A19}
+.dark #xat-master-bar > [data-accent="ink"].text-white{background-color:#3A3A35}
+#xat-quick-revision [data-quick-phase],#custom-quick-revision [data-quick-phase],#cat-quick-revision [data-quick-phase]{display:inline-block;max-width:100%;vertical-align:top;margin:0 .4em 3px 0;padding:0 .35em;border-radius:3px;background-color:rgb(26 26 25 / .055)}
+.dark #xat-quick-revision [data-quick-phase],.dark #custom-quick-revision [data-quick-phase],.dark #cat-quick-revision [data-quick-phase]{background-color:rgb(243 242 238 / .065)}
+#xat-quick-revision [data-quick-time],#custom-quick-revision [data-quick-time],#cat-quick-revision [data-quick-time]{white-space:nowrap}
+#xat-quick-revision [data-quick-separator],#custom-quick-revision [data-quick-separator],#cat-quick-revision [data-quick-separator]{display:none}
+#xat-quick-revision [data-xat-plan="quickValr"],#xat-quick-revision [data-xat-plan="quickDm"],#xat-quick-revision [data-xat-plan="quickQadi"]{font-size:13px;font-weight:600;line-height:1.6;font-variant-numeric:tabular-nums}
+#cat-quick-revision [data-plan="quick"],#cat-quick-revision [data-plan="dilrQuick"],#cat-quick-revision [data-plan="qaQuick"]{font-size:14px;font-weight:600;line-height:1.65;font-variant-numeric:tabular-nums}
+#profile-modal-backdrop{position:fixed;inset:0;z-index:60;background:rgba(19,19,18,.58);display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto}
+#profile-modal-backdrop[hidden]{display:none!important}
+#profile-modal{width:min(100%,780px);margin:20px auto;background:#FFFFFF;color:#1A1A19;border:1px solid #E5E4DF;border-radius:14px;box-shadow:0 20px 40px rgba(0,0,0,.22);overflow:hidden}
+.dark #profile-modal{background:#1C1C1A;color:#F3F2EE;border-color:#2D2D29}
+#profile-modal input,#profile-modal textarea,#profile-modal select{min-height:42px;width:100%;font-size:14px}
+#profile-modal button{min-height:40px}
+.profile-card{border:1px solid #E5E4DF;border-radius:10px;padding:12px;background:#FAF9F6;transition:border-color .15s}
+.dark .profile-card{border-color:#2D2D29;background:#131312}
+.profile-card[data-active="true"]{border-color:#3B5BDB;box-shadow:inset 0 0 0 1px #3B5BDB}
+.dark .profile-card[data-active="true"]{border-color:#A5B4FC;box-shadow:inset 0 0 0 1px #A5B4FC}
+.custom-bar-seg{min-height:56px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:11px;font-weight:600;line-height:1.25;border:0;cursor:pointer}
+@media screen and (max-width:767px){
+  #toolbar-actions{display:grid;grid-template-columns:1.25fr 1.1fr .85fr .75fr 44px;gap:5px;width:100%}
+  #toolbar-actions button{font-size:11px;padding:5px 3px}
+  [data-xat-mode-switch]{width:100%}
+  #profile-modal-backdrop{padding:8px}
+  #profile-modal{margin:8px auto}
+  #profile-modal input,#profile-modal textarea,#profile-modal select{font-size:16px}
+  #xat-quick-revision,#cat-quick-revision,#custom-quick-revision{padding:12px}
+  #xat-quick-revision article,#cat-quick-revision article,#custom-quick-revision article{padding:12px}
+  #xat-timeline-readout,#cat-timeline-readout,#custom-timeline-readout{overflow-wrap:anywhere}
+}
+@media print{
+  #profile-modal-backdrop{display:none!important}
+  [data-profile-view][hidden]{display:none!important}
+  #xat-quick-revision,#cat-quick-revision,#custom-quick-revision{display:none!important}
+  [data-profile-view]:not([hidden]) #xat-overview-full,
+  [data-profile-view]:not([hidden]) #cat-overview-full,
+  [data-profile-view]:not([hidden]) #custom-overview-full{display:block!important}
+}

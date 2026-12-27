@@ -1,0 +1,24 @@
+{
+  "name": "exam-playbook",
+  "version": "1.0.6",
+  "private": true,
+  "description": "Multi-exam local-first offline playbook — strict TypeScript single-file HTML workspace",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.tests.json",
+    "build": "python3 build.py",
+    "check": "python3 build.py --check",
+    "test": "node tests/behavioral.ts",
+    "qa": "python3 tests/qa_full.py",
+    "css": "python3 tools/offline_css.py",
+    "css:check": "python3 tools/offline_css.py --check"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

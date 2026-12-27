@@ -1,0 +1,263 @@
+      <div data-profile-view="cat" hidden class="space-y-6">
+<div class="hidden print-show-heading pb-2 border-b border-dilr/30 mb-4">
+        <h2 class="text-xl font-bold text-dilr">03. DILR — Set selection and solving</h2>
+      </div>
+
+      <!-- 1. DILR Header & Visual 40-Minute Pacing Bar -->
+      <div class="print-card bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline border-t-4 border-t-dilr rounded-xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-hairline dark:border-darkHairline">
+          <div>
+            <span class="font-mono text-[11px] uppercase tracking-wider text-dilr font-semibold">Data Interpretation and Logical Reasoning (DILR) &middot; recent pattern: 5 sets / 22 questions / 40 minutes</span>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">One reliable set → two viable sets; optional extra questions</h2>
+          </div>
+          <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-dilr/10 text-dilr font-semibold self-start sm:self-auto shrink-0">Target: <span data-plan="dilrCorrect"></span> = <span data-plan="dilrMarks"></span></span>
+        </div>
+
+        <p class="mt-3 text-xs">Two four-question sets give eight answers. To reach <span data-plan="dilrCorrect"></span>, you may need independent questions from a third set. Take them when you have a reliable route.</p>
+
+        <!-- 40-Min DILR Bar -->
+        <div class="mt-4">
+          <div data-mobile-clock class="flex w-full h-12 rounded-lg overflow-hidden border border-hairline dark:border-darkHairline gap-px bg-hairline dark:bg-darkHairline">
+            <div data-fixed-segment="dilr:0" class="bg-dilr/20 text-dilr dark:text-emerald-300 font-mono text-xs font-semibold flex flex-col items-center justify-center px-1 text-center"><span data-clock-label></span><span data-clock-time></span></div>
+            <div data-fixed-segment="dilr:1" class="bg-dilr text-white font-mono text-xs font-semibold flex flex-col items-center justify-center px-2 text-center"><span data-clock-label></span><span data-clock-time></span></div>
+            <div data-fixed-segment="dilr:2" class="bg-dilr/80 text-white font-mono text-xs font-semibold flex flex-col items-center justify-center px-2 text-center"><span data-clock-label></span><span data-clock-time></span></div>
+            <div data-fixed-segment="dilr:3" class="bg-dilr/35 text-ink dark:text-darkInk font-mono text-xs font-semibold flex flex-col items-center justify-center px-1 text-center"><span data-clock-label></span><span data-clock-time></span></div>
+          </div>
+
+          <!-- 4 Fixed Captions -->
+          <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <div class="p-2.5 rounded-lg bg-canvas dark:bg-darkCanvas border border-hairline dark:border-darkHairline">
+              <span class="font-mono font-bold text-dilr" data-plan="dilrTime0"></span> · <span data-plan="dilrCaption0"></span>
+            </div>
+            <div class="p-2.5 rounded-lg bg-canvas dark:bg-darkCanvas border border-hairline dark:border-darkHairline">
+              <span class="font-mono font-bold text-dilr" data-plan="dilrTime1"></span> · <span data-plan="dilrCaption1"></span>
+            </div>
+            <div class="p-2.5 rounded-lg bg-canvas dark:bg-darkCanvas border border-hairline dark:border-darkHairline">
+              <span class="font-mono font-bold text-dilr" data-plan="dilrTime2"></span> · <span data-plan="dilrCaption2"></span>
+            </div>
+            <div class="p-2.5 rounded-lg bg-canvas dark:bg-darkCanvas border border-hairline dark:border-darkHairline">
+              <span class="font-mono font-bold text-dilr" data-plan="dilrTime3"></span> · <span data-plan="dilrCaption3"></span> Rebase after a switch.
+            </div>
+          </div>
+
+          <!-- Compact 2-Column Tactical Strip: 5-Q Set ROI + Calculator Discipline -->
+          <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3 rounded-lg bg-dilr/[0.06] dark:bg-dilr/15 border border-dilr/20 leading-relaxed">
+              <strong class="font-mono text-[10px] uppercase tracking-wider text-dilr block mb-0.5">Equal difficulty? Choose five questions</strong>
+              <span class="text-muted dark:text-darkMuted">If a <strong class="text-ink dark:text-darkInk">5-Q set</strong> and a <strong class="text-ink dark:text-darkInk">4-Q set</strong> look equally clean in your <span data-plan="dilrScan"></span> scan, pick the 5-Q set first (<span class="font-mono text-dilr font-semibold">+3 extra marks</span> if the additional question is solved correctly for comparable overall effort).</span>
+            </div>
+            <div class="p-3 rounded-lg bg-qa/[0.06] dark:bg-qa/15 border border-qa/20 leading-relaxed">
+              <strong class="font-mono text-[10px] uppercase tracking-wider text-qa block mb-0.5">When to use the calculator</strong>
+              <span class="text-muted dark:text-darkMuted">Use paper for simple sums; calculator when faster or safer.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- region:strategy-detail-dilr-flags -->
+      <details data-strategy-detail="dilr-flags" class="bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline rounded-xl">
+        <summary><span><strong>General set-selection flags</strong><small>Representation, anchors, casework and calculation burden</small></span></summary>
+        <div data-strategy-body>
+          <!-- 2. Two-Column Green Flags vs Red Flags -->
+      <div class="print-card grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Green Flags -->
+        <div class="bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline border-l-4 border-l-dilr rounded-xl p-5">
+          <div class="flex items-center justify-between pb-3 border-b border-hairline dark:border-darkHairline">
+            <h3 class="text-sm font-bold text-dilr">Green Flags (Pick Early)</h3>
+            <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-dilr/10 text-dilr font-semibold">Min 0–4 Scan</span>
+          </div>
+          <ul class="mt-3.5 space-y-2.5 text-xs leading-relaxed text-muted dark:text-darkMuted">
+            <li class="flex gap-2">
+              <span class="text-dilr font-bold shrink-0">+</span>
+              <span><strong class="text-ink dark:text-darkInk">Clear data structure:</strong> Obvious grid, matrix, Venn diagram, or timeline.</span>
+            </li>
+            <li class="flex gap-2">
+              <span class="text-dilr font-bold shrink-0">+</span>
+              <span><strong class="text-ink dark:text-darkInk">Useful starting facts:</strong> Fixed numbers, exact positions, or a total/bound that quickly forces a value.</span>
+            </li>
+            <li class="flex gap-2">
+              <span class="text-dilr font-bold shrink-0">+</span>
+              <span><strong class="text-ink dark:text-darkInk">Favorable question stems:</strong> Exact values or conditional stems (<span class="font-mono text-[11px]">"If X = 5..."</span>).</span>
+            </li>
+            <li class="flex gap-2">
+              <span class="text-dilr font-bold shrink-0">+</span>
+              <span><strong class="text-ink dark:text-darkInk">Familiar formats:</strong> 2D/3D Tables, Tournaments, Venn, quantitative reasoning, linear/circular arrangements, and bar/line charts combined with logical constraints.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Red Flags -->
+        <div class="bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline border-l-4 border-l-alert rounded-xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-hairline dark:border-darkHairline">
+              <h3 class="text-sm font-bold text-alert">Red Flags (Skip / Leave Last)</h3>
+              <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-alert/10 text-alert font-semibold">Avoid Early</span>
+            </div>
+            <ul class="mt-3.5 space-y-2.5 text-xs leading-relaxed text-muted dark:text-darkMuted">
+              <li class="flex gap-2">
+                <span class="text-alert font-bold shrink-0">&times;</span>
+                <span><strong class="text-ink dark:text-darkInk">Dense text</strong> with no useful representation or stated/derivable anchor; length alone is not decisive.</span>
+              </li>
+              <li class="flex gap-2">
+                <span class="text-alert font-bold shrink-0">&times;</span>
+                <span><strong class="text-ink dark:text-darkInk">Too many cases:</strong> Many early independent branches without useful pruning.</span>
+              </li>
+              <li class="flex gap-2">
+                <span class="text-alert font-bold shrink-0">&times;</span>
+                <span><strong class="text-ink dark:text-darkInk">Heavy calculation burden:</strong> several difficult computations without simplification, or genuinely ambiguous constraints.</span>
+              </li>
+              <li class="flex gap-2">
+                <span class="text-alert font-bold shrink-0">&times;</span>
+                <span><strong class="text-ink dark:text-darkInk">Potentially slow questions:</strong> Many <span class="font-mono text-[11px]">"Min/Max"</span> or <span class="font-mono text-[11px]">"CANNOT be true"</span> questions. Such questions can still be favourable when bounds or elimination are tractable.</span>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-4 p-2.5 rounded-lg bg-alert/5 dark:bg-alert/15 border border-alert/20 text-[11px] text-ink dark:text-darkInk">
+            <strong class="text-alert font-mono uppercase">Caution:</strong> Don't auto-pick missing-cell tables just because they <em>look</em> like data interpretation.
+          </div>
+        </div>
+      </div>
+        </div>
+      </details>
+
+      <!-- region:dilr-personal-selection | Personalised four-minute set triage -->
+      <section class="print-card bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline rounded-xl p-5 sm:p-6" aria-labelledby="dilr-personal-title">
+        <h3 id="dilr-personal-title" class="text-sm font-semibold text-dilr">Personal set-selection filter</h3>
+        <p class="mt-1 text-xs text-muted dark:text-darkMuted">You prefer coded sets with tight clues. Treat this as a preference, not a proven strength. Choose the set you can solve.</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+          <div class="rounded-lg border border-dilr/20 bg-dilr/8 dark:bg-dilr/15 p-3">
+            <h4 class="text-xs font-bold text-dilr">Prefer when the clues are strong</h4>
+            <ul class="mt-2 space-y-1 text-xs leading-relaxed list-disc list-inside">
+              <li>Binary, yes/no or coded responses with clear meanings and restrictive totals.</li>
+              <li>Clues that link together, eliminate cases or limit choices.</li>
+              <li>Known positions, exact values, useful totals, parity or bounds.</li>
+              <li>Facts you can find without listing every case.</li>
+              <li>A clear next deduction and questions you can answer.</li>
+            </ul>
+          </div>
+          <div class="rounded-lg border border-alert/20 bg-alert/8 dark:bg-alert/15 p-3">
+            <h4 class="text-xs font-bold text-alert">Avoid when cases are hard to narrow</h4>
+            <ul class="mt-2 space-y-1 text-xs leading-relaxed list-disc list-inside">
+              <li>Arrangements with many choices and few ways to rule them out.</li>
+              <li>Totals with too few clues to find individual values.</li>
+              <li>Missing tables with heavy arithmetic or several unknowns.</li>
+              <li>Too many cases to test one by one.</li>
+              <li>Do not reject a format outright: a tight arrangement may be easier than a coded set.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="mt-3 rounded-lg bg-canvas dark:bg-darkCanvas border border-hairline dark:border-darkHairline p-3">
+          <h4 class="text-xs font-bold">During the first <span data-plan="dilrScan"></span> (scan)</h4>
+          <p class="mt-1 text-xs leading-relaxed">Scan every set. Ask five questions:</p><ol data-selection-steps><li><strong>Model</strong><span>Can I draw a useful table or diagram?</span></li><li><strong>Starting fact</strong><span>What is given or quickly derived from totals, bounds or linked clues?</span></li><li><strong>Key deduction</strong><span>What unlocks the set? How long might it take?</span></li><li><strong>Work left</strong><span>How many cases or calculations remain?</span></li><li><strong>Payoff</strong><span>Which questions can I answer before a full solve?</span></li></ol>
+          <p class="mt-2 text-xs leading-relaxed">Rank by time to reliable answers, not length, topic or number of clues. Use personal preference as a tie-breaker. Choose five questions over four only at similar effort and risk. After <span data-plan="dilrReassess"></span>, reassess actual progress; switch by <span data-plan="dilrSwitch"></span> if stalled.</p>
+          <p class="mt-2 text-xs text-muted dark:text-darkMuted">In your error log: record your choice, reason, first deduction, time and unaided accuracy. Compare with other sets to refine your preference.</p>
+        </div>
+      </section>
+
+      <!-- 3. Core Discipline Cards -->
+      <div class="print-card grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- 6-Minute Bail-Out Rule -->
+        <div class="bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline rounded-xl p-5">
+          <div class="flex items-center justify-between pb-3 border-b border-hairline dark:border-darkHairline">
+            <h3 class="text-sm font-bold text-alert">When to switch sets</h3>
+            <span class="font-mono text-xs font-bold text-alert"><span data-plan="dilrSwitch"></span> checkpoint</span>
+          </div>
+          <div class="mt-3.5 space-y-2.5 text-xs leading-relaxed">
+            <p class="p-2.5 rounded-lg bg-dilr/8 dark:bg-dilr/15 border border-dilr/20">
+              <strong class="text-dilr font-mono uppercase text-[11px]">Stay only if:</strong>
+              <span class="text-ink dark:text-darkInk"> A key clue is unlocked or your deductions lead towards reliable answers.</span>
+            </p>
+            <p class="p-2.5 rounded-lg bg-alert/8 dark:bg-alert/15 border border-alert/20">
+              <strong class="text-alert font-mono uppercase text-[11px]">Move on if:</strong>
+              <span class="text-ink dark:text-darkInk"> No useful model or new deduction, repeated rereading, or a better set is available. Reassess at <span data-plan="dilrReassess"></span>; switch by <span data-plan="dilrSwitch"></span> if still stalled.</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Check before answering -->
+        <div class="bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline rounded-xl p-5">
+          <div class="flex items-center justify-between pb-3 border-b border-hairline dark:border-darkHairline">
+            <h3 class="text-sm font-bold text-dilr">Check before answering</h3>
+            <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-dilr/10 text-dilr font-semibold">What to log</span>
+          </div>
+          <ol class="mt-3.5 space-y-2.5 text-xs leading-relaxed">
+            <li class="flex gap-2.5">
+              <span class="font-mono font-bold text-dilr bg-dilr/10 w-5 h-5 rounded flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <span>
+                <strong class="text-ink dark:text-darkInk">20–60s check:</strong> Check clues, totals and feasibility. Confirm the asked answer across valid cases, even if the full grid is not unique. Check quantity and units. For partial answers, verify only the facts needed.
+              </span>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="font-mono font-bold text-dilr bg-dilr/10 w-5 h-5 rounded flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <span>
+                <strong class="text-ink dark:text-darkInk">Write important totals:</strong> Write key totals, bounds and integer limits. Recheck risky sums. Use the calculator if faster or safer.
+              </span>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- region:dilr-case-discipline | Keep assumptions separate -->
+      <section class="print-card bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline rounded-xl p-4" aria-labelledby="dilr-case-title">
+        <h3 id="dilr-case-title" class="text-sm font-semibold text-dilr">Keep the main model separate from “if” questions</h3>
+        <ul class="mt-2 text-xs leading-relaxed" data-read-steps><li><strong>Main model:</strong> record given facts and certain deductions.</li><li><strong>Cases:</strong> label alternatives A/B. Keep any question-specific “if” in a separate temporary copy; never carry it into the next question.</li><li><strong>Eliminate:</strong> check original clues, totals, bounds and integer limits.</li><li><strong>Answer:</strong> check that the value agrees across all valid cases. For possible/min/max questions, check feasibility or the bound instead.</li></ul>
+      </section>
+
+      <!-- Failure recovery clocks: examples, not mandatory quotas -->
+      <section class="print-card bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline rounded-xl p-5 sm:p-6" aria-labelledby="dilr-recovery-title">
+        <h3 id="dilr-recovery-title" class="text-sm font-semibold uppercase tracking-wider text-dilr">DILR: what to do when a set stalls</h3>
+        <p class="mt-1 text-xs text-muted dark:text-darkMuted">Elapsed time. Examples assume an early switch and about <span data-plan="dilrBudget"></span> per viable set. Do not force two sets if time or difficulty prevents it.</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+          <article class="rounded-lg border border-hairline dark:border-darkHairline p-3">
+            <h4 class="text-xs font-bold">A · First set stalls</h4>
+            <div data-recovery-clock class="flex h-8 mt-2 rounded overflow-hidden text-[10px] font-mono text-center"><div data-fixed-segment="first:0" class="bg-dilr/20 flex items-center justify-center"><span data-clock-time></span></div><div data-fixed-segment="first:1" class="bg-alert/15 flex items-center justify-center"><span data-clock-time></span></div><div data-fixed-segment="first:2" class="bg-dilr text-white flex items-center justify-center"><span data-clock-time></span></div><div data-fixed-segment="first:3" class="bg-dilr/80 text-white flex items-center justify-center"><span data-clock-time></span></div><div data-fixed-segment="first:4" class="bg-dilr/20 flex items-center justify-center"><span data-clock-time></span></div></div>
+            <p class="mt-2 text-xs leading-relaxed"><span data-plan="firstRecovery"></span> Save verified answers; switch promptly.</p>
+          </article>
+          <article class="rounded-lg border border-hairline dark:border-darkHairline p-3">
+            <h4 class="text-xs font-bold">B · Second set stalls</h4>
+            <div data-recovery-clock class="flex h-8 mt-2 rounded overflow-hidden text-[10px] font-mono text-center"><div data-fixed-segment="second:0" class="bg-dilr/20 flex items-center justify-center"><span data-clock-time></span></div><div data-fixed-segment="second:1" class="bg-dilr text-white flex items-center justify-center"><span data-clock-time></span></div><div data-fixed-segment="second:2" class="bg-alert/15 flex items-center justify-center"><span data-clock-time></span></div><div data-fixed-segment="second:3" class="bg-dilr/80 text-white flex items-center justify-center"><span data-clock-time></span></div><div data-fixed-segment="second:4" class="bg-dilr/20 flex items-center justify-center"><span data-clock-time></span></div></div>
+            <p class="mt-2 text-xs leading-relaxed"><span data-plan="secondRecovery"></span> Keep your verified first-set answers; move on.</p>
+          </article>
+        </div>
+        <p class="mt-3 text-xs leading-relaxed text-muted dark:text-darkMuted"><strong class="text-ink dark:text-darkInk">Late stall / both stall:</strong> reserve the last minute. Pick independent questions or a set with clear progress. Save verified partial answers and reasoned TITA entries. Do not force a full solution.</p>
+      </section>
+
+      <!-- region:strategy-detail-dilr-representation -->
+      <details data-strategy-detail="dilr-representation" class="bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline rounded-xl">
+        <summary><span><strong>Representation reference</strong><small>Five recurring reasoning structures</small></span></summary>
+        <div data-strategy-body>
+          <!-- 4. Representation Checklist (5 Archetypes) -->
+      <div class="print-card bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline rounded-xl p-5 sm:p-6">
+        <div class="flex items-center justify-between pb-3 border-b border-hairline dark:border-darkHairline">
+          <h3 class="text-sm font-semibold uppercase tracking-wider text-muted dark:text-darkMuted">Choose a useful diagram or table</h3>
+          <span class="font-mono text-[11px] text-dilr">5 High-Yield Archetypes</span>
+        </div>
+
+        <div class="mt-4 divide-y divide-hairline dark:divide-darkHairline">
+          <div class="py-3 first:pt-0 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4 text-xs">
+            <span class="font-semibold text-ink dark:text-darkInk sm:w-52 shrink-0"><span class="font-mono text-dilr mr-2">01</span>Mapping / Distribution</span>
+            <span class="text-muted dark:text-darkMuted">Use <strong class="text-ink dark:text-darkInk font-medium">fixed labels</strong> (days, ranks, slots, teams) as rows or columns. Avoid mapping two unknowns against each other.</span>
+          </div>
+          <div class="py-3 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4 text-xs">
+            <span class="font-semibold text-ink dark:text-darkInk sm:w-52 shrink-0"><span class="font-mono text-dilr mr-2">02</span>Games &amp; Tournaments</span>
+            <span class="text-muted dark:text-darkMuted">Draw an <strong class="text-ink dark:text-darkInk font-medium">upper-triangle match matrix</strong> + Points summary; compute total matches = <span class="font-mono font-semibold text-dilr">n(n-1)/2</span> for a complete single round-robin. Derive total points from scoring rules (fixed points per match × matches, or separate win/draw totals when variable).</span>
+          </div>
+          <div class="py-3 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4 text-xs">
+            <span class="font-semibold text-ink dark:text-darkInk sm:w-52 shrink-0"><span class="font-mono text-dilr mr-2">03</span>Quant-Based Reasoning</span>
+            <span class="text-muted dark:text-darkMuted">Write <strong class="text-ink dark:text-darkInk font-medium">row/column total equations</strong> first; check parity (odd/even), divisibility, and min/max bounds.</span>
+          </div>
+          <div class="py-3 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4 text-xs">
+            <span class="font-semibold text-ink dark:text-darkInk sm:w-52 shrink-0"><span class="font-mono text-dilr mr-2">04</span>Venn Diagrams</span>
+            <span class="text-muted dark:text-darkMuted">Label the <strong class="text-ink dark:text-darkInk font-medium">7 (or 15) distinct regions</strong> of a 3-set (or 4-set) Venn diagram, plus the outside if needed, with variables (<span class="font-mono">a, b, c...</span>) before plugging in any clues.</span>
+          </div>
+          <div class="py-3 last:pb-0 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4 text-xs">
+            <span class="font-semibold text-ink dark:text-darkInk sm:w-52 shrink-0"><span class="font-mono text-dilr mr-2">05</span>Routes &amp; Networks</span>
+            <span class="text-muted dark:text-darkMuted">Redraw the network with <strong class="text-ink dark:text-darkInk font-medium">directional arrows</strong> and clearly marked capacities or costs.</span>
+          </div>
+        </div>
+      </div>
+        </div>
+      </details>
+
+      
+      </div>
