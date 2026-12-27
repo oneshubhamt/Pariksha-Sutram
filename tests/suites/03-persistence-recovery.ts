@@ -19,8 +19,12 @@ export const registerSuite: RegisterSuiteFn = ({ test, assert, createSandbox }) 
     assert.equal(statuses[statuses.length - 1], 'Saved');
 
     p1.setRecord('pref:theme', 'dark');
-    p1.setRecord('note:xat:varc', 'Watch poem tone');
+    // Debounced note write must journal to localStorage immediately before the timer fires
+    p1.setRecord('note:xat:varc', 'Watch poem tone', 200);
     assert.equal(sb1.ls.store.size, 1);
+    assert.equal(sb1.idb.getAllRecords().length, 0, 'Debounced write must not have committed to IDB yet');
+    const rawJournal = Array.from(sb1.ls.store.values())[0] ?? '';
+    assert.ok(rawJournal.includes('Watch poem tone'), 'Note must be journaled immediately pre-debounce');
     const [dirtyKey] = Array.from(sb1.ls.store.keys());
     assert.ok(dirtyKey && dirtyKey.startsWith(sb1.PB.JOURNAL_PREFIX));
 

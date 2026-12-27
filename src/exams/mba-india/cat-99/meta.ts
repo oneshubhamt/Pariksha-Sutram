@@ -38,6 +38,11 @@ const CAT_META: ProfileDisplayMeta = Object.freeze({
     varc: 'Log your recurring RC distractor traps, passages to defer at the first-paragraph gate, or VA mock observations...',
     dilr: 'Add personal set-selection lessons, tricky archetype setups, or recent mock error-log takeaways...',
     qa: 'Jot down high-yield Arithmetic formulas, Mensuration shortcuts, or personal QA traps...'
+  }),
+  errorPlaceholders: Object.freeze({
+    reference: 'e.g. Mock 2, RC 3, Q12',
+    cause: 'e.g. Talked myself out of the supported option on a 2-option deadlock without checking text evidence.',
+    correction: 'e.g. Run the 45s 4-point elimination check; flag genuine coin flips unanswered instead of forcing -1.'
   })
 });
 

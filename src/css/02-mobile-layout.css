@@ -2,7 +2,7 @@
 @media (min-width:768px) and (max-width:1023px){#btn-print{min-width:44px}}
 #playbook-main,.tab-panel,.print-card,.grid > *,.flex > *{min-width:0}
 .tab-panel{overflow-wrap:break-word}
-#toolbar-actions button,#section-nav button,.varc-order-btn,#btn-close-revision{min-height:44px;min-width:44px}
+#toolbar-actions button,#section-nav button,.varc-order-btn{min-height:44px;min-width:44px}
 @media screen {
   #toolbar-storage:has(> #storage-status[hidden]):has(#btn-retry-storage[hidden]):has(#export-fallback[hidden]){display:none}
   #toolbar-storage > div:has(> [hidden]:first-child + [hidden]){display:none}
@@ -11,7 +11,7 @@
 }
 #playbook-main :is(section,article,h3,summary,input,textarea,select,button){scroll-margin-top:110px}
 .notes-drawer summary{min-height:48px}
-#error-log-list button,#btn-reset-checklist,#btn-retry-storage,#export-fallback{min-height:44px;display:inline-flex;align-items:center}
+#error-log-list button,#btn-retry-storage,#export-fallback{min-height:44px;display:inline-flex;align-items:center}
 #error-log-form input,#error-log-form select,#error-log-form textarea,.notes-drawer textarea{max-width:100%;min-width:0}
 #error-log-form input,#error-log-form select,#error-log-form button{min-height:44px}
 .reset-chk{width:20px;height:20px}
@@ -71,13 +71,6 @@
   [data-mobile-clock] > *{width:auto!important;min-height:56px;padding:7px 4px!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-align:center;font-size:12px!important;line-height:1.3!important}
   [data-mobile-clock] > *:last-child:nth-child(odd){grid-column:1/-1}
   [data-mobile-clock] span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
-  #overview-timeline-readout{overflow-wrap:anywhere}
-  #quick-revision{padding:12px}
-  #quick-revision article{padding:12px}
-  #quick-revision h3{font-size:15px;line-height:1.3}
-  #quick-revision [data-plan="quick"]{font-size:13px;line-height:1.55}
-  #quick-revision-title{font-size:19px}
-  #btn-close-revision{flex-shrink:0}
   /* Keep actual table semantics and the desktop representation, with visible mobile cell labels. */
   [data-responsive-table]{display:block;width:100%;table-layout:auto}
   [data-responsive-table] thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
@@ -127,7 +120,6 @@
   [data-clock-time],[data-mobile-clock] > * > span:last-child{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25;opacity:1}
   [data-clock-label]{font-size:12px;line-height:1.25}
   [data-mobile-clock]{height:60px}
-  #quick-revision [data-plan="quick"],#quick-revision [data-plan="dilrQuick"],#quick-revision [data-plan="qaQuick"]{font-size:14px;font-weight:600;line-height:1.65;font-variant-numeric:tabular-nums}
   [data-plan^="dilrTime"],[data-plan^="qaTime"]{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
   [data-recovery-clock]{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:auto;gap:2px;overflow:visible}
   [data-recovery-clock] > *{width:auto!important;min-height:42px;padding:4px;text-align:center}
@@ -164,10 +156,6 @@
   [data-mobile-clock] > button:hover{box-shadow:inset 0 0 0 2px currentColor}
   [data-mobile-clock] > button:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
   [data-recovery-clock] > .text-white{background-color:#0F766E}
-  #quick-revision [data-quick-phase]{display:inline-block;max-width:100%;vertical-align:top;margin:0 .4em 3px 0;padding:0 .35em;border-radius:3px;background-color:rgb(26 26 25 / .055)}
-  .dark #quick-revision [data-quick-phase]{background-color:rgb(243 242 238 / .065)}
-  #quick-revision [data-quick-time]{white-space:nowrap}
-  #quick-revision [data-quick-separator]{display:none}
   [data-plan-header]{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin-bottom:14px}
   [data-plan-header] a{display:inline-flex;align-items:center;min-height:44px}
   [data-kpi-cards] article > p + p{margin-top:6px}
@@ -215,8 +203,6 @@
   [data-decision-grid] > div > strong,[data-decision-grid] > div > span {display:block}
   [data-decision-grid] > div > span {margin-top:4px}
   .dark [data-decision-grid] > div {border-color:#2D2D29}
-  #quick-revision [data-read-steps] {font-size:13px}
-  #quick-revision [data-read-steps] > li + li {margin-top:5px}
 }
 @media screen and (max-width:767px) {
   [data-selection-steps],[data-decision-grid] {grid-template-columns:minmax(0,1fr)}

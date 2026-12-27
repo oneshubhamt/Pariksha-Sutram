@@ -18,7 +18,20 @@ import {
 } from './02b-dom';
 import { resolveActiveProfile } from './03-profiles';
 import { isValidErrorEntry } from './04-schema';
-import type { ErrorEntry, ErrorLogApi, PersistenceApi } from './types/index';
+import type { ErrorEntry, ErrorLogApi, PersistenceApi, ResolvedProfile } from './types/index';
+
+interface StashedErrorDraft {
+  readonly editingError: string | null;
+  readonly date: string;
+  readonly section: string;
+  readonly category: string;
+  readonly status: string;
+  readonly reference: string;
+  readonly cause: string;
+  readonly correction: string;
+  readonly marks: string;
+  readonly minutes: string;
+}
 
 export function createErrorLogView(
   storage: PersistenceApi,
@@ -26,6 +39,69 @@ export function createErrorLogView(
 ): ErrorLogApi {
   let editingError: string | null = null;
   let lastProfileId: string | null = null;
+  let lastProfileSig: string | null = null;
+  const filterByProfile = new Map<string, string>();
+  const draftByProfile = new Map<string, StashedErrorDraft>();
+
+  function readFieldValue(form: HTMLFormElement, name: string): string {
+    return getFormField(form, name)?.value ?? '';
+  }
+
+  function hasUnsavedDraft(): boolean {
+    const formEl = byIdOrNull('error-log-form');
+    if (!(formEl instanceof HTMLFormElement)) return false;
+    if (editingError !== null) return true;
+    const reference = readFieldValue(formEl, 'reference').trim();
+    const cause = readFieldValue(formEl, 'cause').trim();
+    const correction = readFieldValue(formEl, 'correction').trim();
+    const marks = readFieldValue(formEl, 'marks').trim();
+    const minutes = readFieldValue(formEl, 'minutes').trim();
+    return Boolean(reference || cause || correction || marks || minutes);
+  }
+
+  function captureDraft(form: HTMLFormElement): StashedErrorDraft {
+    return {
+      editingError,
+      date: readFieldValue(form, 'date'),
+      section: readFieldValue(form, 'section'),
+      category: readFieldValue(form, 'category'),
+      status: readFieldValue(form, 'status'),
+      reference: readFieldValue(form, 'reference'),
+      cause: readFieldValue(form, 'cause'),
+      correction: readFieldValue(form, 'correction'),
+      marks: readFieldValue(form, 'marks'),
+      minutes: readFieldValue(form, 'minutes')
+    };
+  }
+
+  function restoreDraft(
+    form: HTMLFormElement,
+    draft: StashedErrorDraft,
+    active: ResolvedProfile
+  ): void {
+    form.reset();
+    const stillExists =
+      draft.editingError !== null && Object.hasOwn(storage.view().errors, draft.editingError);
+    editingError = stillExists ? draft.editingError : null;
+    setFormFieldValue(form, 'date', draft.date || localDateIso());
+    if (active.meta.errorSections.includes(draft.section)) {
+      setFormFieldValue(form, 'section', draft.section);
+    }
+    if (active.meta.errorCategories.includes(draft.category)) {
+      setFormFieldValue(form, 'category', draft.category);
+    }
+    if (isOneOf(ERROR_STATUSES, draft.status)) {
+      setFormFieldValue(form, 'status', draft.status);
+    }
+    setFormFieldValue(form, 'reference', draft.reference);
+    setFormFieldValue(form, 'cause', draft.cause);
+    setFormFieldValue(form, 'correction', draft.correction);
+    setFormFieldValue(form, 'marks', draft.marks);
+    setFormFieldValue(form, 'minutes', draft.minutes);
+    setTextById('error-log-submit', editingError ? 'Save edit' : 'Add error');
+    const cancelBtn = byIdOrNull('error-log-cancel');
+    if (cancelBtn) cancelBtn.hidden = editingError === null;
+  }
 
   function resetErrorForm(): void {
     const form = byForm('error-log-form');
@@ -35,6 +111,7 @@ export function createErrorLogView(
     setTextById('error-log-submit', 'Add error');
     const cancelBtn = byIdOrNull('error-log-cancel');
     if (cancelBtn) cancelBtn.hidden = true;
+    if (lastProfileId) draftByProfile.delete(lastProfileId);
   }
 
   function syncFormOptions(): void {
@@ -42,8 +119,30 @@ export function createErrorLogView(
     const formEl = byIdOrNull('error-log-form');
     const filterEl = byIdOrNull('error-log-filter');
     if (!(formEl instanceof HTMLFormElement) || !(filterEl instanceof HTMLSelectElement)) return;
-    if (lastProfileId === active.id) return;
+
+    const sig = JSON.stringify([
+      active.id,
+      active.meta.shortPill,
+      active.meta.errorSections,
+      active.meta.errorCategories,
+      active.meta.errorPlaceholders
+    ]);
+    if (lastProfileSig === sig) return;
+    const prevProfileId = lastProfileId;
+    const profileSwitched = prevProfileId !== active.id;
+    const prevFilter = filterEl.value;
+
+    if (prevProfileId !== null && profileSwitched) {
+      filterByProfile.set(prevProfileId, prevFilter);
+      if (hasUnsavedDraft()) {
+        draftByProfile.set(prevProfileId, captureDraft(formEl));
+      } else {
+        draftByProfile.delete(prevProfileId);
+      }
+    }
+
     lastProfileId = active.id;
+    lastProfileSig = sig;
 
     const secSelect = getFormField(formEl, 'section');
     const catSelect = getFormField(formEl, 'category');
@@ -57,8 +156,32 @@ export function createErrorLogView(
       createOption('all', 'All sections'),
       ...active.meta.errorSections.map((s) => createOption(s, s))
     );
+    const desiredFilter = profileSwitched ? (filterByProfile.get(active.id) ?? 'all') : prevFilter;
+    filterEl.value =
+      desiredFilter !== 'all' && active.meta.errorSections.includes(desiredFilter)
+        ? desiredFilter
+        : 'all';
+    filterByProfile.set(active.id, filterEl.value);
+
+    const refField = getFormField(formEl, 'reference');
+    const causeField = getFormField(formEl, 'cause');
+    const corrField = getFormField(formEl, 'correction');
+    if (refField instanceof HTMLInputElement) {
+      refField.placeholder = active.meta.errorPlaceholders.reference;
+    }
+    if (causeField instanceof HTMLTextAreaElement) {
+      causeField.placeholder = active.meta.errorPlaceholders.cause;
+    }
+    if (corrField instanceof HTMLTextAreaElement) {
+      corrField.placeholder = active.meta.errorPlaceholders.correction;
+    }
+
     setTextById('error-log-profile-tag', active.meta.shortPill);
-    resetErrorForm();
+    if (profileSwitched) {
+      const stashed = draftByProfile.get(active.id);
+      if (stashed) restoreDraft(formEl, stashed, active);
+      else resetErrorForm();
+    }
   }
 
   function populateFormForEdit(id: string, entry: ErrorEntry): void {
@@ -248,8 +371,12 @@ export function createErrorLogView(
     });
 
     byButton('error-log-cancel').addEventListener('click', resetErrorForm);
-    bySelect('error-log-filter').addEventListener('change', render);
+    bySelect('error-log-filter').addEventListener('change', () => {
+      const active = resolveActiveProfile(storage.view());
+      filterByProfile.set(active.id, bySelect('error-log-filter').value);
+      render();
+    });
   }
 
-  return Object.freeze({ render, bind });
+  return Object.freeze({ render, bind, hasUnsavedDraft });
 }

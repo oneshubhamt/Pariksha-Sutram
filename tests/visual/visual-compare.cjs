@@ -5,7 +5,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const {PNG}=require('pngjs'),pixelmatch=require('pixelmatch');
 const args=process.argv.slice(2),strict=args.includes('--strict'),dirs=args.filter(x=>x!=='--strict');
-if(dirs.length!==2)throw Error('Usage: node tests/visual-compare.cjs BASELINE_DIR CURRENT_DIR [--strict]');
+if(dirs.length!==2)throw Error('Usage: node tests/visual/visual-compare.cjs BASELINE_DIR CURRENT_DIR [--strict]');
 const [base,current]=dirs.map(x=>path.resolve(x)),ratio=Number(process.env.CAT_DIFF_RATIO??0.005);
 if(!Number.isFinite(ratio)||ratio<0||ratio>1)throw Error('CAT_DIFF_RATIO must be in [0,1]');
 const read=dir=>JSON.parse(fs.readFileSync(path.join(dir,'layout-report.json'),'utf8'));

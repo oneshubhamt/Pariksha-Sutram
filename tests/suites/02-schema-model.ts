@@ -38,7 +38,11 @@ export const registerSuite: RegisterSuiteFn = ({ test, assert, createSandbox }) 
     assert.equal(PB.isValidRecord({ ...base, key: 'error:e1', value: validErr }), true);
     assert.equal(PB.isValidRecord({ ...base, key: 'error:e1', value: null }), true);
     assert.equal(PB.isValidRecord({ ...base, key: 'error:e1', value: { ...validErr, cause: '   ' } }), false);
+    assert.equal(PB.isValidRecord({ ...base, key: 'error:e1', value: { ...validErr, section: '   ' } }), false);
+    assert.equal(PB.isValidRecord({ ...base, key: 'error:e1', value: { ...validErr, category: '   ' } }), false);
     assert.equal(PB.isValidRecord({ ...base, key: 'error:e1', value: { ...validErr, marks: 999 } }), false);
+    assert.equal(PB.isValidRecord({ ...base, key: 'error:e1', value: { ...validErr, extra: 'leak' } }), false);
+    assert.equal(PB.isValidRecord({ ...base, key: 'pref:theme', value: 'dark', extra: 1 }), false);
   });
 
   test('02b. Rejects non-v3 snapshots strictly (no legacy migration machinery)', () => {
@@ -110,6 +114,10 @@ export const registerSuite: RegisterSuiteFn = ({ test, assert, createSandbox }) 
     const v1 = model.view();
     assert.equal(Object.isFrozen(must(v1.customProfiles.cust_1)), true);
     assert.equal(v0.customProfiles.cust_1, undefined);
+
+    const storedProfRec = must(model.getRecord('profile:cust_1'));
+    assert.equal(Object.isFrozen(storedProfRec), true);
+    assert.equal(Object.isFrozen(storedProfRec.value), true);
 
     const delRec = model.createRecord('profile:cust_1', null);
     assert.equal(model.applyRecord(delRec), true);

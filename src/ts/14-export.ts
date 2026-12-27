@@ -2,7 +2,7 @@
  * 14. PORTABLE SELF-CLONING HTML BACKUP & CLEAN SHAREABLE TEMPLATE EXPORT
  * ========================================================================= */
 import { EXAM_CATALOG } from '../exams/_catalog';
-import { NOTE_SLOTS } from './01-constants';
+import { MAX_NOTE_LEN, NOTE_SLOTS } from './01-constants';
 import { isOneOf, slugifyFilename } from './02a-utils-pure';
 import {
   byAnchor,
@@ -49,10 +49,15 @@ export function createExportView(
     exportButton.disabled = true;
     try {
       const active = resolveActiveProfile(storage.view());
+      let clampedAny = false;
       if (!cleanTemplate) {
         queryAllAs(document, 'textarea[data-note-key]', HTMLTextAreaElement).forEach((ta) => {
           const slot = ta.dataset.noteKey;
           if (!isOneOf(NOTE_SLOTS, slot)) return;
+          if (ta.value.length > MAX_NOTE_LEN) {
+            ta.value = ta.value.slice(0, MAX_NOTE_LEN);
+            clampedAny = true;
+          }
           const fullKey = `${active.id}:${slot}`;
           if (ta.value !== (storage.view().notes[fullKey] ?? '')) {
             storage.setRecord(`note:${active.id}:${slot}`, ta.value);
@@ -90,6 +95,13 @@ export function createExportView(
       if (cloneBackdrop) cloneBackdrop.hidden = true;
       const cloneCustomForm = queryOneAs(clone, '#custom-profile-form', HTMLElement);
       if (cloneCustomForm) cloneCustomForm.hidden = true;
+      for (const sel of ['#playbook-header', '#playbook-main', 'footer']) {
+        const bgEl = queryOneAs(clone, sel, HTMLElement);
+        if (bgEl) {
+          bgEl.inert = false;
+          bgEl.removeAttribute('inert');
+        }
+      }
 
       queryAllAs(clone, 'input[type="checkbox"]', HTMLInputElement).forEach((chk) => {
         chk.removeAttribute('checked');
@@ -115,6 +127,8 @@ export function createExportView(
         if (fullEl) fullEl.hidden = false;
       }
 
+      const sharedClone = queryOneAs(clone, '#shared-overview-tools', HTMLElement);
+      if (sharedClone) sharedClone.hidden = false;
       clone.querySelector('#btn-quick-revision')?.setAttribute('aria-pressed', 'false');
       clone.querySelector('#error-log-list')?.replaceChildren();
       const cloneErrCount = clone.querySelector('#error-log-count');
@@ -177,7 +191,9 @@ export function createExportView(
         cleanTemplate
           ? 'Clean shareable template ready (personal notes & errors stripped)'
           : refreshed
-            ? 'Personal HTML backup ready'
+            ? clampedAny
+              ? `Personal HTML backup ready (over-limit note trimmed to ${MAX_NOTE_LEN.toLocaleString()} chars) — use the download link if needed`
+              : 'Personal HTML backup ready — use the download link if needed'
             : 'Backup ready — latest saved changes could not be checked'
       );
     } catch (err: unknown) {

@@ -98,6 +98,11 @@ function buildCustomDisplayMeta(id: string, cp: CustomProfile): ProfileDisplayMe
       varc: `Personal notes & traps for ${s0.title}...`,
       dilr: `Personal notes & traps for ${s1.title}...`,
       qa: `Personal notes & traps for ${s2.title}...`
+    },
+    errorPlaceholders: {
+      reference: `e.g. ${cp.name} Mock 1, ${s0.short}, Q12`,
+      cause: 'e.g. Misread a constraint or stayed past the move-on checkpoint.',
+      correction: 'e.g. Trigger the move-on rule on time and run the final verification check.'
     }
   };
 }

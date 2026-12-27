@@ -4,7 +4,7 @@ const {pathToFileURL}=require('node:url');
 const {tabs}=require('./visual-matrix.cjs');
 const fixture='Synthetic QA note — check <value> & units.\nLiteral '+ '<'+'/script> must remain text. '+('Longword'.repeat(18))+'\nSecond line.';
 async function runJourney(api){
- const {page,ctx,browser,desc,origin,url,dir,ready,top,section,theme,mode,disclosure,allDetails,bring,measure,snap,action,captureEvents}=api;
+ const {page,ctx,browser,desc,origin,url,dir,ready,top,section,theme,switchProfile,xatMode,mode,disclosure,allDetails,bring,measure,snap,action,captureEvents}=api;
  const saved=async(p)=>{
   await p.waitForFunction(()=>document.querySelector('#storage-status')?.textContent==='Saved',null,{timeout:12000});
   assert.equal(await p.locator('#storage-status').isVisible(),false,'Routine save status is not visible in the header');
@@ -29,7 +29,7 @@ async function runJourney(api){
   const drawer=p.locator('#panel-'+tab+' .notes-drawer');
   await disclosure(drawer,true);await drawer.locator('textarea').fill(value);
  }
- async function exportAndReopen(expected,expectedErrors=0){
+ async function exportAndReopen(expected,expectedErrors=0,activeProfile='xat'){
   await top(page);
   const download=page.waitForEvent('download',{timeout:15000});
   await page.locator('#btn-export-html').click();
@@ -39,7 +39,7 @@ async function runJourney(api){
   try{
    const raw=fs.readFileSync(file,'utf8'),match=raw.match(/<script id="embedded-user-state"[^>]*>([\s\S]*?)<\/script>/);
    assert(match,'Portable snapshot exists');
-   const snapshot=JSON.parse(match[1]);assert.equal(snapshot.schemaVersion,2);
+   const snapshot=JSON.parse(match[1]);assert.equal(snapshot.schemaVersion,3);
    const errorRecords=snapshot.records.filter(r=>r.key.startsWith('error:')&&r.value!==null);
    assert.equal(errorRecords.length,expectedErrors,'Expected saved error records in export');
    for(const [key,value] of Object.entries(expected))assert.deepEqual(snapshot.records.find(r=>r.key===key)?.value,value,'Exported '+key);
@@ -48,16 +48,22 @@ async function runJourney(api){
    const copy=await fresh.newPage();captureEvents(copy,null);await ready(copy,pathToFileURL(file).href);
    assert.equal(await copy.locator('#btn-quick-revision').getAttribute('aria-pressed'),'false');
    assert.equal(await copy.locator('#panel-overview').isVisible(),true);
+   assert.equal(await copy.locator('#shared-overview-tools').isVisible(),true);
+   assert.equal(await copy.locator('#profile-modal-backdrop').isVisible(),false);
+   assert.equal(await copy.locator('#panel-overview [data-profile-view="'+activeProfile+'"]').isVisible(),true);
    for(const [key,value] of Object.entries(expected)){
-    if(key.startsWith('note:'))assert.equal(await copy.locator('textarea[data-note-key="'+key.slice(5)+'"]').inputValue(),value);
+    if(key.startsWith('note:'+activeProfile+':'))assert.equal(await copy.locator('textarea[data-note-key="'+key.split(':')[2]+'"]').inputValue(),value);
     if(key==='pref:theme')assert.equal(await copy.locator('#btn-theme').getAttribute('aria-pressed'),String(value==='dark'));
-    if(key==='pref:varcOrder')assert.equal(await copy.locator('#panel-overview [data-varc-order="'+value+'"]').getAttribute('aria-pressed'),'true');
-    if(key.startsWith('check:'))assert.equal(await copy.locator('[data-chk="'+key.slice(6)+'"]').isChecked(),value);
+    if(key==='pref:xatOrder'&&activeProfile==='xat')assert.equal(await copy.locator('#panel-overview [data-profile-view="xat"] [data-xat-order="'+value+'"]').getAttribute('aria-pressed'),'true');
+    if(key==='pref:varcOrder'&&activeProfile==='cat')assert.equal(await copy.locator('#panel-overview [data-profile-view="cat"] [data-varc-order="'+value+'"]').getAttribute('aria-pressed'),'true');
+    if(key.startsWith('check:xat:'))assert.equal(await copy.locator('.xat-chk[data-xat-chk="'+key.slice(10)+'"]').evaluate(e=>e.checked),value);
+    if(key.startsWith('check:cat:'))assert.equal(await copy.locator('.cat-chk[data-cat-chk="'+key.slice(10)+'"]').evaluate(e=>e.checked),value);
    }
-   assert.equal(await copy.locator('#error-log-list article').count(),errorRecords.length);
-   for(const record of errorRecords){const value=record.value;const cards=await copy.locator('#error-log-list article').allTextContents();assert(cards.some(c=>c.includes(value.reference)&&c.includes(value.cause)&&c.includes(value.correction)),'Error content restored');}
+   const activeErrors=errorRecords.filter(r=>r.value.profile===activeProfile);
+   assert.equal(await copy.locator('#error-log-list article').count(),activeErrors.length);
+   for(const record of activeErrors){const value=record.value;const cards=await copy.locator('#error-log-list article').allTextContents();assert(cards.some(c=>c.includes(value.reference)&&c.includes(value.cause)&&c.includes(value.correction)),'Error content restored');}
    await measure('portable-reopened',{},copy);await snap('portable-reopened',false,copy);
-   action('Portable snapshot parsed and reopened in a fresh offline context');
+   action('Portable v3 snapshot parsed and reopened in a fresh offline context');
   }finally{if(fresh)await fresh.close();fs.rmSync(file,{force:true});}
  }
  if(desc.id==='keyboard-resize'){
@@ -66,17 +72,25 @@ async function runJourney(api){
   assert(await page.locator('#tab-varc').evaluate(e=>document.activeElement===e));
   await page.keyboard.press('End');assert.equal(await page.locator('#tab-qa').getAttribute('aria-selected'),'true');
   await page.keyboard.press('Home');assert.equal(await page.locator('#tab-overview').getAttribute('aria-selected'),'true');
-  await page.keyboard.press('3');assert(await page.locator('#panel-dilr').isVisible());assert(await page.locator('#tab-dilr').evaluate(e=>document.activeElement===e));
-  const d=page.locator('[data-strategy-detail="dilr-flags"]');
+  await page.keyboard.press('2');assert(await page.locator('#panel-varc').isVisible());assert(await page.locator('#tab-varc').evaluate(e=>document.activeElement===e));
+  const d=page.locator('[data-profile-view="xat"] [data-strategy-detail="xat-grammar"]');
   await d.locator('summary').focus();await page.keyboard.press('Enter');assert(await d.evaluate(e=>e.open));
-  await note(page,'dilr','1234');await page.locator('textarea[data-note-key="dilr"]').press('4');assert(await page.locator('#panel-dilr').isVisible());
-  await top(page);await page.locator('#btn-quick-revision').click();assert(await page.locator('#quick-revision-title').evaluate(e=>document.activeElement===e));
-  await page.locator('#btn-close-revision').click();assert(await page.locator('#btn-quick-revision').evaluate(e=>document.activeElement===e));
-  await section(page,'qa');await allDetails(page,'qa');
+  await note(page,'varc','1234');await page.locator('textarea[data-note-key="varc"]').press('4');assert(await page.locator('#panel-varc').isVisible());
+  await top(page);await page.locator('#btn-quick-revision').click();assert(await page.locator('#xat-quick-revision-title').evaluate(e=>document.activeElement===e));
+  await page.locator('#xat-btn-close-revision').click();assert(await page.locator('#btn-quick-revision').evaluate(e=>document.activeElement===e));
+  // Verify Profile Modal inert background, focus wrap & Escape focus restoration
+  await page.locator('#btn-exam-profile').click();
+  assert(await page.locator('#profile-modal-backdrop').isVisible());
+  assert.equal(await page.locator('#playbook-main').evaluate(e=>e.inert),true);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#profile-modal-backdrop').isVisible(),false);
+  assert.equal(await page.locator('#playbook-main').evaluate(e=>e.inert),false);
+  assert(await page.locator('#btn-exam-profile').evaluate(e=>document.activeElement===e));
+  await section(page,'qa');await allDetails(page,'qa','xat');
   for(const v of [{width:320,height:568},{width:844,height:390},{width:1280,height:800}]){
    await page.setViewportSize(v);await measure('resize-'+v.width);await snap('resize-'+v.width);
   }
-  action('Keyboard navigation, focus, typing guard and live resize');return;
+  action('Keyboard navigation, modal inert/focus, typing guard and live resize');return;
  }
  if(['recovery-journal','memory-only'].includes(desc.id)){
   const both=desc.id==='memory-only';
@@ -88,35 +102,36 @@ async function runJourney(api){
   assert(await page.locator('#storage-status').isVisible(),'A saving failure must remain visible');
   assert(await page.locator('#btn-retry-storage').isVisible(),'Retry remains available');
   if(both)assert.match(await page.locator('#storage-status').textContent(),/not saved/i);
-  else assert(await page.evaluate(()=>Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).some(k=>k?.startsWith('cat99_emergency_v2:'))),'Emergency recovery journal exists');
+  else assert(await page.evaluate(()=>Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).some(k=>k?.startsWith('exam_playbook_emergency_v3:'))),'v3 emergency recovery journal exists');
   if(!both){
    await page.evaluate(()=>{sessionStorage.setItem('qa-allow-idb','yes');window.__qaDenyIDB=false;});
    await page.locator('#btn-retry-storage').click();await saved(page);
-    assert.equal(await page.evaluate(()=>Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(k=>k?.startsWith('cat99_emergency_v2:')).length),0,'Durable commit retires emergency journal');
+   assert.equal(await page.evaluate(()=>Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(k=>k?.startsWith('exam_playbook_emergency_v3:')).length),0,'Durable commit retires v3 emergency journal');
    await measure('recovered');await snap('recovered');
    await ready(page,url);assert.equal(await page.locator('textarea[data-note-key="qa"]').inputValue(),fixture);
-   action('Journal recovery persisted through reload');
+   action('v3 journal recovery persisted through reload');
   }
-  await exportAndReopen({'note:qa':fixture});return;
+  await exportAndReopen({'note:xat:qa':fixture},0,'xat');return;
  }
  if(desc.id==='portable-webkit'){
-  await note(page,'qa',fixture);await section(page,'overview');await mode(page,'readable');await add(page,'QA','Synthetic portable error');
-  await page.locator('[data-chk="chk-logistics"]').check();
+  await note(page,'qa',fixture);await section(page,'overview');await xatMode(page,'quant');await add(page,'QA & DI','Synthetic portable error');
+  await page.locator('.xat-chk[data-xat-chk="xat-logistics"]').check();
   await measure('portable-populated');await snap('portable-populated');
-  await exportAndReopen({'note:qa':fixture,'pref:varcOrder':'readable','pref:theme':'dark','check:chk-logistics':true},1);return;
+  await exportAndReopen({'note:xat:qa':fixture,'pref:xatOrder':'quant','pref:theme':'dark','check:xat:xat-logistics':true},1,'xat');return;
  }
  await saved(page);
+ // 1. Error-log CRUD on default XAT profile
  await section(page,'overview');await disclosure(page.locator('details:has(> #error-log-title)'),true);await bring(page,page.locator('#error-log-title'));await measure('empty-error-log');await snap('empty-error-log');
  await page.locator('#error-log-submit').click();assert.equal(await page.locator('#error-log-list article').count(),0);
- await add(page,'VARC','Synthetic RC error',true);await add(page,'DILR','Synthetic set error');await add(page,'QA','Synthetic QA error');
+ await add(page,'VA & LR','Synthetic XAT RC error',true);await add(page,'DM','Synthetic DM error');await add(page,'QA & DI','Synthetic QA error');
  assert.equal(await page.locator('#error-log-list article').count(),3);
  await measure('error-log-populated');await bring(page,page.locator('#error-log-list'));await snap('error-log-populated');
- const filter=page.locator('#error-log-filter');await filter.selectOption('VARC');assert.equal(await page.locator('#error-log-list article').count(),1);
+ const filter=page.locator('#error-log-filter');await filter.selectOption('VA & LR');assert.equal(await page.locator('#error-log-list article').count(),1);
  const card=page.locator('#error-log-list article').first();
  const button=name=>card.getByRole('button',{name,exact:true});
  await button('Edit').click();await measure('error-edit');await snap('error-edit');
- await page.locator('#error-log-cancel').click();assert.equal(await page.locator('#error-log-submit').textContent(),'Add error');assert.equal(await filter.inputValue(),'VARC');assert.equal(await page.locator('#error-log-list article').count(),1);
- await button('Edit').click();await page.locator('[name=correction]').fill('Edited correction.');await page.locator('#error-log-submit').click();assert((await card.textContent()).includes('Edited correction.'));assert.equal(await filter.inputValue(),'VARC');assert.equal(await page.locator('#error-log-list article').count(),1);
+ await page.locator('#error-log-cancel').click();assert.equal(await page.locator('#error-log-submit').textContent(),'Add error');assert.equal(await filter.inputValue(),'VA & LR');assert.equal(await page.locator('#error-log-list article').count(),1);
+ await button('Edit').click();await page.locator('[name=correction]').fill('Edited correction.');await page.locator('#error-log-submit').click();assert((await card.textContent()).includes('Edited correction.'));assert.equal(await filter.inputValue(),'VA & LR');assert.equal(await page.locator('#error-log-list article').count(),1);
  await button('Mark reviewed').click();assert((await card.textContent()).includes('Reviewed'));
  await measure('error-reviewed');await snap('error-reviewed');
  await button('Reopen').click();assert((await card.textContent()).includes('Open'));
@@ -124,31 +139,41 @@ async function runJourney(api){
  page.once('dialog',d=>d.accept());await button('Delete').click();assert.equal(await page.locator('#error-log-list article').count(),0);
  await measure('filter-empty');await snap('filter-empty');
  await filter.selectOption('all');assert.equal(await page.locator('#error-log-list article').count(),2);
+ // 2. Notes & checklist on XAT
  const values={};
- for(const tab of tabs){values['note:'+tab]=fixture+'\n'+tab;await note(page,tab,values['note:'+tab]);}
+ for(const tab of tabs){values['note:xat:'+tab]=fixture+'\n'+tab;await note(page,tab,values['note:xat:'+tab]);}
  await measure('long-note');await snap('long-note');
- await section(page,'overview');await page.locator('[data-chk="chk-varc-gate"]').check();await mode(page,'split');assert.equal(await page.locator('[data-chk="chk-varc-gate"]').isChecked(),false);
- for(const c of await page.locator('[data-chk]').all())await c.check();
- await bring(page,page.locator('#btn-reset-checklist'));await measure('checklist-complete');await snap('checklist-complete');
- await page.locator('#btn-reset-checklist').click();assert.equal(await page.locator('[data-chk]:checked').count(),0);
- await page.locator('[data-chk="chk-logistics"]').check();await theme(page,true);await saved(page);await ready(page,url);
- for(const [key,value] of Object.entries(values))assert.equal(await page.locator('textarea[data-note-key="'+key.slice(5)+'"]').inputValue(),value);
- assert.equal(await page.locator('#error-log-list article').count(),2);
+ await section(page,'overview');
+ for(const c of await page.locator('.xat-chk').all())await c.check();
+ await bring(page,page.locator('#xat-btn-reset-checklist'));await measure('checklist-complete');await snap('checklist-complete');
+ await page.locator('#xat-btn-reset-checklist').click();assert.equal(await page.locator('.xat-chk:checked').count(),0);
+ await page.locator('.xat-chk[data-xat-chk="xat-logistics"]').check();
+ // 3. Switch to CAT, test CAT mode/checklist/notes, reload & cross-tab reconcile
+ await switchProfile(page,'cat');
+ assert((await page.locator('#error-log-form [name=reference]').getAttribute('placeholder')).includes('Mock 2'));
+ await page.locator('.cat-chk[data-cat-chk="chk-varc-gate"]').check();
+ await mode(page,'split');
+ assert.equal(await page.locator('.cat-chk[data-cat-chk="chk-varc-gate"]').isChecked(),false);
+ await page.locator('.cat-chk[data-cat-chk="chk-logistics"]').check();
+ await note(page,'varc','CAT synthetic note');
+ await theme(page,true);await saved(page);await ready(page,url);
+ assert.equal(await page.locator('#panel-overview [data-profile-view="cat"]').isVisible(),true);
+ assert.equal(await page.locator('textarea[data-note-key="varc"]').inputValue(),'CAT synthetic note');
  assert.equal(await page.locator('#btn-theme').getAttribute('aria-pressed'),'true');
- assert.equal(await page.locator('#panel-overview [data-varc-order="split"]').getAttribute('aria-pressed'),'true');
- assert.equal(await page.locator('[data-chk="chk-logistics"]').isChecked(),true);
+ assert.equal(await page.locator('#panel-overview [data-profile-view="cat"] [data-varc-order="split"]').getAttribute('aria-pressed'),'true');
+ assert.equal(await page.locator('.cat-chk[data-cat-chk="chk-logistics"]').isChecked(),true);
  const other=await ctx.newPage();captureEvents(other,origin);await ready(other,url);
  await note(other,'varc','Newer synthetic note from tab B');await saved(other);
  await page.bringToFront();await page.evaluate(()=>dispatchEvent(new Event('focus')));
  await page.waitForFunction(()=>document.querySelector('textarea[data-note-key="varc"]').value==='Newer synthetic note from tab B');
- values['note:varc']='Newer synthetic note from tab B';await other.close();
+ await other.close();
  await measure('after-reload');await snap('after-reload');
  await disclosure(page.locator('details:has(> #error-log-title)'),true);
  await page.locator('[name=cause]').fill('Unsaved synthetic draft');
  await top(page);page.once('dialog',d=>d.dismiss());await page.locator('#btn-export-html').click();
  assert.equal(await page.locator('#export-fallback').isVisible(),false);
  await page.locator('[name=cause]').fill('');
- await exportAndReopen({...values,'pref:theme':'dark','pref:varcOrder':'split','check:chk-logistics':true},2);
- action('CRUD, validation, filters, confirmations, checklist reset, all notes, reload, cross-tab and export');
+ await exportAndReopen({...values,'note:cat:varc':'Newer synthetic note from tab B','pref:activeProfile':'cat','pref:theme':'dark','pref:varcOrder':'split','check:xat:xat-logistics':true,'check:cat:chk-logistics':true},2,'cat');
+ action('Multi-exam CRUD, validation, filters, confirmations, checklist reset, all notes, reload, cross-tab and v3 export');
 }
 module.exports={runJourney};

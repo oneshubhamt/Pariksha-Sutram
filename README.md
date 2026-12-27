@@ -1,6 +1,6 @@
 # Exam Playbook
 
-**Exam Playbook** (`v1.0.6`, `SCHEMA_VERSION = 3`) is a local-first, extensible multi-exam strategy and exam-day execution workspace compiled into a **single 100% offline HTML file** (`dist/exam-playbook.html`). Strict TypeScript 7.1 ES modules (`src/ts/`, `src/exams/`) and modular CSS (`src/css/`) are bundled via `esbuild` and stitched by Python 3 stdlib (`build.py`) with strictly zero runtime dependencies and no PWA/Service Worker footprint.
+**Exam Playbook** (`v1.0.10`, `SCHEMA_VERSION = 3`) is a local-first, extensible multi-exam strategy and exam-day execution workspace compiled into a **single 100% offline HTML file** (`dist/exam-playbook.html`). Strict TypeScript 7.1 ES modules (`src/ts/`, `src/exams/`) and modular CSS (`src/css/`) are bundled via `esbuild` and stitched by Python 3 stdlib (`build.py`) with strictly zero runtime dependencies and no PWA/Service Worker footprint.
 
 ## Quick Start & Build
 
@@ -28,7 +28,7 @@ python3 tests/qa_full.py         # Standalone zero-dependency full static & arch
 
 ## Visual Browser QA (Optional)
 
-Playwright browser tests live under `tests/visual/` and are retargeted to `dist/exam-playbook.html` without adding Playwright to `package.json` (note: the carried-over Playwright specs in `tests/visual/` still reference pre-v3 CAT-only DOM IDs/keys and need a dedicated v3 update before browser-tier CI runs):
+Playwright browser tests live under `tests/visual/` and cover the v3 multi-exam `dist/exam-playbook.html` build (XAT 2027 default + CAT 99+ switched + Profile Modal + v3 persistence/export) without adding Playwright to `package.json`:
 
 ```sh
 node tests/visual/visual-contract.cjs

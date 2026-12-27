@@ -16,6 +16,12 @@ export interface NotePlaceholderMap {
   readonly qa: string;
 }
 
+export interface ErrorPlaceholderMap {
+  readonly reference: string;
+  readonly cause: string;
+  readonly correction: string;
+}
+
 export interface ProfileDisplayMeta {
   readonly id: string;
   readonly builtIn: boolean;
@@ -31,6 +37,7 @@ export interface ProfileDisplayMeta {
   readonly errorSections: readonly string[];
   readonly errorCategories: readonly string[];
   readonly notePlaceholders: NotePlaceholderMap;
+  readonly errorPlaceholders: ErrorPlaceholderMap;
 }
 
 export interface CustomSection {

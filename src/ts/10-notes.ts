@@ -1,7 +1,7 @@
 /* =========================================================================
  * 10. PROFILE-SCOPED PERSONAL NOTES DRAWERS & AUTOSAVE
  * ========================================================================= */
-import { NOTE_AUTOSAVE_DELAY_MS, NOTE_SLOTS } from './01-constants';
+import { MAX_NOTE_LEN, NOTE_AUTOSAVE_DELAY_MS, NOTE_SLOTS } from './01-constants';
 import { isOneOf } from './02a-utils-pure';
 import { queryAllAs } from './02b-dom';
 import { resolveActiveProfile } from './03-profiles';
@@ -42,8 +42,17 @@ export function createNotesView(
       ta.addEventListener('input', () => {
         const slot = ta.dataset.noteKey;
         if (!isOneOf(NOTE_SLOTS, slot)) return;
+        if (ta.value.length > MAX_NOTE_LEN) {
+          ta.value = ta.value.slice(0, MAX_NOTE_LEN);
+          showToast(`Note trimmed to ${MAX_NOTE_LEN.toLocaleString()} characters`);
+        }
         const active = resolveActiveProfile(storage.view());
-        storage.setRecord(`note:${active.id}:${slot}`, ta.value, NOTE_AUTOSAVE_DELAY_MS);
+        try {
+          storage.setRecord(`note:${active.id}:${slot}`, ta.value, NOTE_AUTOSAVE_DELAY_MS);
+        } catch {
+          showToast('Could not save note — check length limit');
+          return;
+        }
         updateNoteBadge(slot, ta.value);
       });
     });

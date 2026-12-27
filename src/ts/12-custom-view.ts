@@ -5,9 +5,50 @@ import { CUSTOM_SECTION_ACCENTS } from './01-constants';
 import { parsePhases } from './02a-utils-pure';
 import { byId, byIdOrNull, el, setTextById } from './02b-dom';
 import { resolveActiveProfile } from './03-profiles';
-import type { ChecklistApi, CustomViewApi, PersistenceApi } from './types/index';
+import type {
+  ChecklistApi,
+  CustomSection,
+  CustomSectionAccentPalette,
+  CustomViewApi,
+  ParsedPhase,
+  PersistenceApi
+} from './types/index';
 
 const SECTION_INDICES = [0, 1, 2] as const;
+
+function buildPacingBar(
+  sec: CustomSection,
+  accent: CustomSectionAccentPalette,
+  phases: readonly ParsedPhase[],
+  totalMin: number,
+  className: string,
+  readout: HTMLElement | null
+): HTMLElement {
+  const bar = el('div', {
+    attrs: { 'data-mobile-clock': '' },
+    className
+  });
+  phases.forEach((ph, pi) => {
+    const bgClass = accent.bg[pi % accent.bg.length] ?? accent.bg[0];
+    const b = el(
+      'button',
+      {
+        type: 'button',
+        className: `custom-bar-seg ${bgClass}`,
+        onClick: () => {
+          if (!readout) return;
+          const moveonSuffix = sec.moveon ? ` · Move-on: ${sec.moveon}` : '';
+          readout.textContent = `${sec.short} | ${ph.start}–${ph.end}m: ${ph.label}${moveonSuffix}`;
+        }
+      },
+      el('span', { text: ph.label }),
+      el('span', { className: 'text-[9px] opacity-85', text: `${ph.start}–${ph.end}m` })
+    );
+    b.style.width = `${(((ph.end - ph.start) / totalMin) * 100).toFixed(2)}%`;
+    bar.append(b);
+  });
+  return bar;
+}
 
 export function createCustomProfileView(
   storage: PersistenceApi,
@@ -99,30 +140,14 @@ export function createCustomProfileView(
           text: `0 → ${totalMin}m`
         })
       );
-      const bar = el('div', {
-        attrs: { 'data-mobile-clock': '' },
-        className:
-          'flex w-full h-10 rounded-lg overflow-hidden border border-hairline dark:border-darkHairline gap-px bg-hairline dark:bg-darkHairline'
-      });
-      phases.forEach((ph, pi) => {
-        const bgClass = a.bg[pi % a.bg.length] ?? a.bg[0];
-        const b = el(
-          'button',
-          {
-            type: 'button',
-            className: `custom-bar-seg ${bgClass}`,
-            onClick: () => {
-              if (!readout) return;
-              const moveonSuffix = sec.moveon ? ` · Move-on: ${sec.moveon}` : '';
-              readout.textContent = `${sec.short} | ${ph.start}–${ph.end}m: ${ph.label}${moveonSuffix}`;
-            }
-          },
-          el('span', { text: ph.label }),
-          el('span', { className: 'text-[9px] opacity-85', text: `${ph.start}–${ph.end}m` })
-        );
-        b.style.width = `${(((ph.end - ph.start) / totalMin) * 100).toFixed(2)}%`;
-        bar.append(b);
-      });
+      const bar = buildPacingBar(
+        sec,
+        a,
+        phases,
+        totalMin,
+        'flex w-full h-10 rounded-lg overflow-hidden border border-hairline dark:border-darkHairline gap-px bg-hairline dark:bg-darkHairline',
+        readout
+      );
       clocksWrap.append(el('div', undefined, top, bar));
 
       // Section Tab Panel (varc / dilr / qa)
@@ -152,12 +177,20 @@ export function createCustomProfileView(
             text: sec.title
           })
         );
-        const barClone = bar.cloneNode(true);
-        if (barClone instanceof HTMLElement) {
-          barClone.className =
-            'mt-4 flex w-full h-12 rounded-lg overflow-hidden border border-hairline dark:border-darkHairline gap-px bg-hairline dark:bg-darkHairline';
-          headerCard.append(barClone);
-        }
+        const sectionReadout = el('p', {
+          className: 'mt-2 text-xs font-mono text-muted dark:text-darkMuted',
+          attrs: { role: 'status', 'aria-live': 'polite' },
+          text: 'Tap a phase to see its focus.'
+        });
+        const sectionBar = buildPacingBar(
+          sec,
+          a,
+          phases,
+          totalMin,
+          'mt-4 flex w-full h-12 rounded-lg overflow-hidden border border-hairline dark:border-darkHairline gap-px bg-hairline dark:bg-darkHairline',
+          sectionReadout
+        );
+        headerCard.append(sectionBar, sectionReadout);
         if (sec.moveon) {
           headerCard.append(
             el(

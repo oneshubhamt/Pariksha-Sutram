@@ -43,7 +43,8 @@ export function createApp(): AppApi {
       refreshAll();
     },
     onShareCleanTemplate: exporter.exportCleanTemplate,
-    showToast: feedback.showToast
+    showToast: feedback.showToast,
+    hasUnsavedErrorDraft: errors.hasUnsavedDraft
   });
 
   function refreshAll(): void {

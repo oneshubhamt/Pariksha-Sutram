@@ -115,6 +115,23 @@ export const registerSuite: RegisterSuiteFn = ({ test, assert, createSandbox }) 
     must(sb.qs('#custom-clocks-wrap button.custom-bar-seg')).click();
     assert.ok(sb.getEl('custom-timeline-readout').textContent.includes('VR | 0–20m: RCs'));
 
+    must(sb.qs('#custom-sec-0 button.custom-bar-seg')).click();
+    assert.ok(
+      must(sb.qs('#custom-sec-0 p[role="status"]')).textContent.includes('VR | 0–20m: RCs'),
+      'Custom section-tab pacing bar segments must keep live click handlers'
+    );
+
+    // Editing active custom profile must refresh Error Log sections & badge immediately
+    sb.getEl('btn-edit-active-custom').click();
+    setField('badge', 'gmat2');
+    setField('s0_short', 'VERB');
+    form.dispatchEvent({ type: 'submit', bubbles: true });
+    await sb.flushTimers();
+    assert.equal(sb.document.activeElement, sb.getEl('btn-edit-active-custom'));
+    assert.equal(sb.getEl('error-log-profile-tag').textContent, 'GMAT2');
+    const secOpts = sb.qsa('#error-log-form select[name="section"] option').map((o) => o.value);
+    assert.equal(secOpts[0], 'VERB');
+
     must(sb.qs('.custom-chk[data-custom-chk="c0"]')).click();
     assert.equal(sb.getEl('custom-checklist-progress').textContent, '1 / 2 Ready');
     sb.getEl('custom-btn-reset-checklist').click();
@@ -134,7 +151,7 @@ export const registerSuite: RegisterSuiteFn = ({ test, assert, createSandbox }) 
     fileInput.dispatchEvent({ type: 'change', bubbles: true });
     await sb.tick();
     assert.equal(sb.getEl('toast').textContent, 'Could not import profile JSON');
-    assert.equal(sb.getEl('brand-badge').textContent, 'GMAT');
+    assert.equal(sb.getEl('brand-badge').textContent, 'GMAT2');
 
     const renamed = JSON.stringify({
       format: 'exam-playbook-profile-v1',
@@ -145,9 +162,7 @@ export const registerSuite: RegisterSuiteFn = ({ test, assert, createSandbox }) 
     await sb.tick();
     await sb.flushTimers();
     assert.equal(sb.getEl('brand-badge').textContent, 'GRE');
-
-    sb.document.dispatchEvent({ type: 'keydown', key: 'Escape', bubbles: true });
-    assert.equal(sb.getEl('profile-modal-backdrop').hidden, true);
+    assert.equal(sb.getEl('profile-modal-backdrop').hidden, true, 'Successful JSON import must close modal cleanly');
 
     sb.getEl('btn-exam-profile').click();
     const cards = sb.qsa('#profile-list .profile-card');
@@ -160,5 +175,99 @@ export const registerSuite: RegisterSuiteFn = ({ test, assert, createSandbox }) 
     await sb.flushTimers();
     assert.equal(sb.getEl('brand-badge').textContent, 'XLRI');
     assert.equal(sb.getEl('toast').textContent, 'Profile deleted');
+  });
+
+  test('05c. Profile modal accessibility (inert, Tab wrap, opener focus, cancel focus, Escape draft guard) & error-log filter/draft preservation', async () => {
+    const sb = createSandbox();
+    await sb.PB.createApp().start();
+    await sb.flushTimers();
+
+    // 1. Storage help retains multi-tab & older-backup precedence caveats
+    const storageHelpText = must(sb.qs('[data-storage-help]')).textContent;
+    assert.ok(storageHelpText.includes('latest save wins'));
+    assert.ok(storageHelpText.includes('separate browser profile'));
+
+    // 2. Modal sets background inert, wraps Tab/Shift+Tab, and guards unsaved custom draft on Escape
+    sb.getEl('btn-exam-profile').click();
+    assert.equal(sb.getEl('playbook-header').inert, true);
+    assert.equal(sb.getEl('playbook-main').inert, true);
+    assert.equal(must(sb.qs('footer')).inert, true);
+    assert.equal(sb.document.activeElement, sb.getEl('btn-close-profile-modal'));
+
+    // Shift+Tab from first focusable wraps to keyboard-reachable Import profile (JSON) button
+    sb.document.dispatchEvent({ type: 'keydown', key: 'Tab', shiftKey: true, bubbles: true });
+    assert.equal(sb.document.activeElement, sb.getEl('btn-import-profile-json'));
+    let fileInputClicks = 0;
+    sb.getEl('input-import-profile-json').addEventListener('click', () => {
+      fileInputClicks += 1;
+    });
+    sb.getEl('btn-import-profile-json').click();
+    assert.equal(fileInputClicks, 1, 'Clicking #btn-import-profile-json must trigger file input');
+    // Tab from last focusable wraps back to first
+    sb.document.dispatchEvent({ type: 'keydown', key: 'Tab', bubbles: true });
+    assert.equal(sb.document.activeElement, sb.getEl('btn-close-profile-modal'));
+
+    // Dirty custom form guards Escape and restores focus on Cancel
+    sb.getEl('btn-new-custom-profile').click();
+    const cform = sb.getEl('custom-profile-form');
+    must(cform.elements.namedItem('name')).value = 'Unsaved SNAP Draft';
+    sb.window.confirmResult = false;
+    sb.document.dispatchEvent({ type: 'keydown', key: 'Escape', bubbles: true });
+    assert.equal(sb.getEl('profile-modal-backdrop').hidden, false, 'Cancelled Escape must keep modal open');
+    assert.equal(cform.hidden, false);
+
+    sb.window.confirmResult = true;
+    sb.getEl('btn-cancel-custom-form').click();
+    assert.equal(cform.hidden, true);
+    assert.equal(sb.document.activeElement, sb.getEl('btn-new-custom-profile'));
+
+    // Closing modal releases inert and restores opener focus
+    sb.document.dispatchEvent({ type: 'keydown', key: 'Escape', bubbles: true });
+    assert.equal(sb.getEl('profile-modal-backdrop').hidden, true);
+    assert.equal(sb.getEl('playbook-header').inert, false);
+    assert.equal(sb.getEl('playbook-main').inert, false);
+    assert.equal(must(sb.qs('footer')).inert, false);
+    assert.equal(sb.document.activeElement, sb.getEl('btn-exam-profile'));
+
+    // 3. Per-profile error-log filter & draft stash/confirm guard across profile switches
+    const filter = sb.getEl('error-log-filter');
+    filter.value = 'DM';
+    filter.dispatchEvent({ type: 'change', bubbles: true });
+    const errForm = sb.getEl('error-log-form');
+    must(errForm.elements.namedItem('cause')).value = 'XAT unsaved cause';
+    must(errForm.elements.namedItem('correction')).value = 'XAT unsaved fix';
+
+    sb.getEl('btn-exam-profile').click();
+    const findSwitchBtn = (needle: string) =>
+      must(
+        must(sb.qsa('#profile-list .profile-card').find((c) => c.textContent.includes(needle)))
+          .querySelectorAll('button')
+          .find((b) => b.textContent === 'Switch to exam')
+      );
+
+    // Declining confirm aborts profile switch
+    sb.window.confirmResult = false;
+    findSwitchBtn('CAT 99+ Playbook').click();
+    assert.equal(sb.getEl('brand-badge').textContent, 'XLRI');
+
+    // Accepting confirm switches to CAT and stashes XAT draft + filter
+    sb.window.confirmResult = true;
+    findSwitchBtn('CAT 99+ Playbook').click();
+    await sb.flushTimers();
+    assert.equal(sb.getEl('brand-badge').textContent, '99+');
+    assert.equal(filter.value, 'all');
+    assert.equal(must(errForm.elements.namedItem('cause')).value, '');
+
+    filter.value = 'VARC';
+    filter.dispatchEvent({ type: 'change', bubbles: true });
+
+    // Switch back to XAT -> restores both DM filter and stashed XAT draft
+    sb.getEl('btn-exam-profile').click();
+    findSwitchBtn('XAT 2027').click();
+    await sb.flushTimers();
+    assert.equal(sb.getEl('brand-badge').textContent, 'XLRI');
+    assert.equal(filter.value, 'DM');
+    assert.equal(must(errForm.elements.namedItem('cause')).value, 'XAT unsaved cause');
+    assert.equal(must(errForm.elements.namedItem('correction')).value, 'XAT unsaved fix');
   });
 };

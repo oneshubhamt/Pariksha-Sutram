@@ -1,13 +1,13 @@
 'use strict';
 // Matrix contract is dependency-free and can run before browser installation.
 function validate(matrix){
- const {profiles,journeys,boundaries,tabs,modes,select}=matrix;
+ const {profiles,journeys,boundaries,exams,tabs,modes,xatModes,select}=matrix;
  const checks=[];const check=(v,label)=>{if(!v)throw Error('Matrix: '+label);checks.push(label);};
  const all=profiles.concat(journeys);
  check(new Set(all.map(p=>p.id)).size===all.length,'unique scenario IDs');
  check(all.every(p=>p.width>=320&&p.height>0&&['light','dark'].includes(p.theme)&&p.reason),'explicit dimensions, theme and rationale');
- check(profiles.every(p=>modes.includes(p.mode)&&['deep','sweep'].includes(p.depth)),'explicit screenshot mode and depth');
- check(tabs.join()==='overview,varc,dilr,qa'&&modes.join()==='standard,split,readable','all screen and mode keys');
+ check(profiles.every(p=>modes.includes(p.mode)&&xatModes.includes(p.xatMode)&&['deep','sweep'].includes(p.depth)),'explicit CAT/XAT screenshot modes and depth');
+ check(exams.join()==='xat,cat'&&tabs.join()==='overview,varc,dilr,qa'&&modes.join()==='standard,split,readable'&&xatModes.join()==='default,case,quant','all multi-exam screen and mode keys');
  const core=select('core'),full=select('full');
  check(core.visual.length===8&&core.stateful.length===4&&!core.boundary,'bounded core plan');
  check(full.visual.length===17&&full.stateful.length===6&&full.boundary,'extended plan adds independent engine and edges');
@@ -15,7 +15,8 @@ function validate(matrix){
  check(new Set(full.visual.map(p=>p.engine)).size===3,'extended Firefox');
  for(const engine of ['chromium','webkit']){
   const group=core.visual.filter(p=>p.engine===engine);
-  check(modes.every(m=>group.some(p=>p.mode===m)),engine+' all screenshot modes');
+  check(modes.every(m=>group.some(p=>p.mode===m)),engine+' all CAT screenshot modes');
+  check(xatModes.every(m=>group.some(p=>p.xatMode===m)),engine+' all XAT screenshot modes');
   check(['light','dark'].every(t=>group.some(p=>p.theme===t)),engine+' both themes');
   check(group.some(p=>p.width<768&&p.depth==='deep')&&group.some(p=>p.width>=1024&&p.depth==='deep'),engine+' deep phone and desktop');
  }

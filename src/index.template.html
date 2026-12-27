@@ -236,8 +236,9 @@
 
         <details class="text-xs text-muted dark:text-darkMuted" data-storage-help>
           <summary>How saving, profiles &amp; sharing work</summary>
-          <p>All exam profiles, notes, checklists, and error logs save locally in browser storage (IndexedDB) with zero internet dependency. Each exam profile keeps its own separate notes, checklist, and error log.</p>
-          <p>Use <strong>Download HTML</strong> for a full personal backup, or open the <strong>Exam Profile</strong> button and click <strong>Share clean template HTML</strong> to send friends an offline copy with your exam strategies intact and your personal notes/logs stripped.</p>
+          <p>All exam profiles, notes, checklists, and error logs save locally in this browser with zero internet dependency. Each exam profile keeps its own separate notes, checklist, and error log.</p>
+          <p><strong>Multiple tabs &amp; older backups:</strong> Simultaneous edits to the same note in two tabs are not merged — the latest save wins. Reopening an older downloaded HTML file in the same browser will not overwrite newer data already saved in local browser storage; use a separate browser profile if you need an independent copy.</p>
+          <p><strong>Local files &amp; backups:</strong> Storage behavior for local <code>file://</code> pages can vary by browser or be cleared with site data. Use <strong>Download HTML</strong> for a full personal backup, or open the <strong>Exam Profile</strong> button and click <strong>Share clean template HTML</strong> to send friends an offline copy with your exam strategies intact and your personal notes/logs stripped.</p>
         </details>
 
 
@@ -255,6 +256,7 @@
         <div class="px-5 pb-5 pt-2 border-t border-hairline dark:border-darkHairline">
           <textarea
             data-note-key="overview"
+            maxlength="25000"
             rows="4"
             placeholder="Log mock attempt counts, blank counts, 50/50 hit rates, or centre notes..."
             class="w-full rounded-lg bg-canvas dark:bg-darkCanvas border border-hairline dark:border-darkHairline p-3 text-sm text-ink dark:text-darkInk placeholder:text-muted/60 focus:outline-none focus:border-ink dark:focus:border-darkInk transition-colors resize-y"
@@ -287,6 +289,7 @@
         <div class="px-5 pb-5 pt-2 border-t border-hairline dark:border-darkHairline">
           <textarea
             data-note-key="varc"
+            maxlength="25000"
             rows="4"
             placeholder="Log VA/RC traps, grammar rules, or 50/50 overthinking checks..."
             class="w-full rounded-lg bg-canvas dark:bg-darkCanvas border border-hairline dark:border-darkHairline p-3 text-sm text-ink dark:text-darkInk placeholder:text-muted/60 focus:outline-none focus:border-varc transition-colors resize-y"
@@ -318,6 +321,7 @@
         <div class="px-5 pb-5 pt-2 border-t border-hairline dark:border-darkHairline">
           <textarea
             data-note-key="dilr"
+            maxlength="25000"
             rows="4"
             placeholder="Log your Personal Bias Log: recurring reflexes vs XLRI precedent rules..."
             class="w-full rounded-lg bg-canvas dark:bg-darkCanvas border border-hairline dark:border-darkHairline p-3 text-sm text-ink dark:text-darkInk placeholder:text-muted/60 focus:outline-none focus:border-dilr transition-colors resize-y"
@@ -349,6 +353,7 @@
         <div class="px-5 pb-5 pt-2 border-t border-hairline dark:border-darkHairline">
           <textarea
             data-note-key="qa"
+            maxlength="25000"
             rows="4"
             placeholder="Log Geometry/Stats formulas, DI triage lessons, or DS traps..."
             class="w-full rounded-lg bg-canvas dark:bg-darkCanvas border border-hairline dark:border-darkHairline p-3 text-sm text-ink dark:text-darkInk placeholder:text-muted/60 focus:outline-none focus:border-qa transition-colors resize-y"
@@ -392,10 +397,8 @@
           <div class="flex flex-wrap gap-2">
             <button id="btn-share-clean-html" type="button" class="px-3 py-2 rounded-lg bg-varc text-white text-xs font-semibold">Share clean template HTML</button>
             <button id="btn-export-profile-json" type="button" class="px-3 py-2 rounded-lg bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline text-xs font-medium">Export active profile (JSON)</button>
-            <label class="inline-flex items-center px-3 py-2 rounded-lg bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline text-xs font-medium cursor-pointer">
-              <span>Import profile (JSON)</span>
-              <input id="input-import-profile-json" type="file" accept="application/json,.json" hidden />
-            </label>
+            <button id="btn-import-profile-json" type="button" class="px-3 py-2 rounded-lg bg-surface dark:bg-darkSurface border border-hairline dark:border-darkHairline text-xs font-medium">Import profile (JSON)</button>
+            <input id="input-import-profile-json" type="file" accept="application/json,.json" hidden />
           </div>
         </div>
 

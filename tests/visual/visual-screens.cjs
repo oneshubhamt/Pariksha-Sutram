@@ -2,40 +2,78 @@
 const assert=require('node:assert/strict');
 const matrix=require('./visual-matrix.cjs');
 async function visual(api){
- const {page,desc,section,mode,top,disclosure,allDetails,bring,measure,snap,action}=api;
- await measure('overview-default');await snap('overview-default');
- assert(await page.locator('[data-kpi-cards] > article > h3').evaluateAll(els=>els.length===3&&els.every(e=>{const r=document.createRange();r.selectNodeContents(e);return r.getClientRects().length===1;})),'KPI section names never break across lines');
- assert.equal(await page.locator('[data-overview-detail]:not([open])').count(),6);
- await page.getByRole('link',{name:'Readiness checklist'}).click();
- assert(await page.locator('#readiness-title').evaluate(e=>document.activeElement===e));
+ const {page,desc,section,switchProfile,xatMode,mode,top,disclosure,allDetails,bring,measure,snap,action}=api;
+
+ // 1. Default XAT 2027 multi-exam view
+ await measure('xat-overview-default');await snap('xat-overview-default');
+ assert(await page.locator('[data-profile-view="xat"] [data-kpi-cards] > article > h3').evaluateAll(els=>els.length===3&&els.every(e=>e.textContent.trim().length>0)),'XAT overview has 3 KPI headings');
+ assert.equal(await page.locator('[data-profile-view="xat"] [data-overview-detail]:not([open])').count(),3);
+ assert.equal(await page.locator('#shared-overview-tools [data-overview-detail]:not([open])').count(),1);
+ assert.equal(await page.locator('[data-profile-view="xat"] [data-strategy-detail]').count(),4);
+ await page.locator('[data-profile-view="xat"]').getByRole('link',{name:'Readiness checklist'}).click();
+ assert(await page.locator('#xat-readiness-title').evaluate(e=>document.activeElement===e));
  await top(page);
- assert.equal(await page.locator('[data-fixed-segment]').count(),24);
- assert.equal(await page.locator('[data-strategy-detail]').count(),7);
- assert(await page.locator('[data-fixed-segment]').evaluateAll(els=>els.every(e=>e.style.width&&/\d+–\d+m/.test(e.querySelector('[data-clock-time]')?.textContent||''))));
+ for(const xKey of matrix.xatModes){
+  await section(page,'overview');await xatMode(page,xKey);
+  await measure('xat-overview-'+xKey,{contrast:false});
+  const segs=page.locator('#xat-master-bar > button');
+  const exhaustive=desc.id==='c1280-light'||desc.id==='w390-light';
+  for(const button of exhaustive?await segs.all():[segs.first()]){
+   await button.click();
+   assert((await page.locator('#xat-timeline-readout').textContent()).trim().length>15);
+  }
+  if(xKey===desc.xatMode){await bring(page,page.locator('#xat-timeline-readout'));await snap('xat-timeline-'+xKey);}
+ }
+ await top(page);await page.locator('#btn-quick-revision').click();
+ assert(await page.locator('#xat-quick-revision').isVisible());
+ assert.equal(await page.locator('#xat-overview-full').isVisible(),false);
+ assert.equal(await page.locator('#shared-overview-tools').isVisible(),false,'Shared overview tools stay hidden during 60s revision');
+ await measure('xat-quick',{contrast:true});
+ if(desc.depth==='deep')await snap('xat-quick',true);
+ await page.locator('#xat-btn-close-revision').click();
+ assert(await page.locator('#shared-overview-tools').isVisible());
+ for(const tab of ['varc','dilr','qa']){
+  await section(page,tab);
+  await allDetails(page,tab,'xat');await top(page);await measure('xat-'+tab+'-expanded',{contrast:false});
+ }
+
+ // 2. Switch to CAT 99+ pack and run full CAT visual parity matrix
+ await switchProfile(page,'cat');
+ await measure('overview-default');await snap('overview-default');
+ assert(await page.locator('[data-profile-view="cat"] [data-kpi-cards] > article > h3').evaluateAll(els=>els.length===3&&els.every(e=>{const r=document.createRange();r.selectNodeContents(e);return r.getClientRects().length===1;})),'CAT KPI section names never break across lines');
+ assert.equal(await page.locator('[data-profile-view="cat"] [data-overview-detail]:not([open])').count(),5);
+ assert.equal(await page.locator('#shared-overview-tools [data-overview-detail]:not([open])').count(),1);
+ await page.locator('[data-profile-view="cat"]').getByRole('link',{name:'Readiness checklist'}).click();
+ assert(await page.locator('#cat-readiness-title').evaluate(e=>document.activeElement===e));
+ await top(page);
+ assert.equal(await page.locator('[data-profile-view="cat"] [data-fixed-segment]').count(),24);
+ assert.equal(await page.locator('[data-profile-view="cat"] [data-strategy-detail]').count(),7);
+ assert.equal(await page.locator('[data-profile-view="cat"] [data-fixed-segment]').evaluateAll(els=>els.every(e=>e.style.width&&/\d+–\d+m/.test(e.querySelector('[data-clock-time]')?.textContent||''))),true);
  for(const key of matrix.modes){
   await section(page,'overview');await mode(page,key);
   await measure('overview-'+key,{contrast:false});
   for(const accent of ['varc','dilr','qa']){
-   const group=page.locator('#panel-overview .timeline-seg[data-accent="'+accent+'"]');
+   const group=page.locator('#panel-overview [data-profile-view="cat"] .timeline-seg[data-accent="'+accent+'"]');
    const exhaustive=desc.id==='c1280-light'||desc.id==='w390-light';
    for(const button of exhaustive?await group.all():[group.first()]){
     const detail=await button.getAttribute('data-timeline-detail');assert(detail);
     await button.click();
-    assert.equal((await page.locator('#overview-timeline-readout').textContent()).trim(),detail.trim());
+    assert.equal((await page.locator('#cat-timeline-readout').textContent()).trim(),detail.trim());
    }
   }
-  if(key===desc.mode){await bring(page,page.locator('#overview-timeline-readout'));await snap('timeline-inspector-'+key);}
+  if(key===desc.mode){await bring(page,page.locator('#cat-timeline-readout'));await snap('timeline-inspector-'+key);}
   await top(page);await page.locator('#btn-quick-revision').click();
-  assert(await page.locator('#quick-revision').isVisible());
-  assert.equal(await page.locator('#overview-full').isVisible(),false);
-  assert.equal(await page.locator('#quick-revision [data-plan="quick"] [data-quick-time]').count(),key==='split'?5:4);
-  assert.equal(await page.locator('#quick-revision [data-plan="dilrQuick"] [data-quick-time]').count(),5);
-  assert.equal(await page.locator('#quick-revision [data-plan="qaQuick"] [data-quick-time]').count(),3);
-  assert(await page.locator('#quick-revision [data-quick-time]').evaluateAll(els=>els.every(e=>/^\d+–\d+m$/.test(e.textContent)&&getComputedStyle(e).whiteSpace==='nowrap')));
-  assert(await page.locator('#quick-revision [data-quick-separator]').evaluateAll(els=>els.length>0&&els.every(e=>getComputedStyle(e).display==='none')),'Phase groups replace orphan-prone visible separators');
+  assert(await page.locator('#cat-quick-revision').isVisible());
+  assert.equal(await page.locator('#cat-overview-full').isVisible(),false);
+  assert.equal(await page.locator('#shared-overview-tools').isVisible(),false);
+  assert.equal(await page.locator('#cat-quick-revision [data-plan="quick"] [data-quick-time]').count(),key==='split'?5:4);
+  assert.equal(await page.locator('#cat-quick-revision [data-plan="dilrQuick"] [data-quick-time]').count(),5);
+  assert.equal(await page.locator('#cat-quick-revision [data-plan="qaQuick"] [data-quick-time]').count(),3);
+  assert(await page.locator('#cat-quick-revision [data-quick-time]').evaluateAll(els=>els.every(e=>/^\d+–\d+m$/.test(e.textContent)&&getComputedStyle(e).whiteSpace==='nowrap')));
+  assert(await page.locator('#cat-quick-revision [data-quick-separator]').evaluateAll(els=>els.length>0&&els.every(e=>getComputedStyle(e).display==='none')),'Phase groups replace orphan-prone visible separators');
   await measure('quick-'+key,{contrast:key===desc.mode});
   if(key===desc.mode)await snap('quick-'+key,true);
-  await page.locator('#btn-close-revision').click();
+  await page.locator('#cat-btn-close-revision').click();
   await section(page,'varc');await measure('varc-'+key,{contrast:false});
   if(key===desc.mode)await snap('varc-'+key);
  }
@@ -46,26 +84,34 @@ async function visual(api){
  for(const tab of matrix.tabs){
   await section(page,tab);
   if(tab==='dilr'||tab==='qa')await snap(tab+'-default');
-  for(const d of await page.locator('#panel-'+tab+' [data-strategy-detail]').all()){
+  for(const d of await page.locator('#panel-'+tab+' [data-profile-view="cat"] [data-strategy-detail]').all()){
    const before=await d.evaluate(e=>e.open);await disclosure(d,!before);await disclosure(d,before);
   }
-  await allDetails(page,tab);await top(page);await measure(tab+'-expanded');
+  await allDetails(page,tab,'cat');await top(page);await measure(tab+'-expanded');
   if(desc.depth==='deep')await snap(tab+'-expanded',true);
-  const target={overview:'#logistics-title',varc:'[data-decision-grid]',dilr:'[data-selection-steps]',qa:'#qa-skip-title'}[tab];
+  const target={overview:'#cat-logistics-title',varc:'[data-profile-view="cat"] [data-decision-grid]',dilr:'[data-profile-view="cat"] [data-selection-steps]',qa:'#qa-skip-title'}[tab];
   await bring(page,page.locator(target));await measure(tab+'-scrolled',{pinned:true,contrast:false});
   if(desc.depth==='deep')await snap(tab+'-scrolled');
  }
- action('All three modes, four tabs, seven disclosures and three timeline accents');
+ action('XAT (3 modes, 4 tabs, 4 disclosures) + CAT (3 modes, 4 tabs, 7 disclosures, 3 timeline accents)');
 }
 async function boundary(api){
- const {page,section,mode,allDetails,measure,action}=api;
- await section(page,'overview');await mode(page,'split');
+ const {page,section,switchProfile,xatMode,mode,allDetails,measure,action}=api;
+ await section(page,'overview');await xatMode(page,'quant');
  for(const v of matrix.boundaries){
   await page.setViewportSize(v);
-  for(const tab of matrix.tabs){await section(page,tab);await allDetails(page,tab);await measure(v.width+'x'+v.height+'-'+tab,{contrast:false});}
-  await section(page,'overview');await page.locator('#btn-quick-revision').click();
-  await measure(v.width+'x'+v.height+'-quick',{contrast:false});await page.locator('#btn-close-revision').click();
+  await section(page,'overview');await measure(v.width+'x'+v.height+'-xat-overview',{contrast:false});
+  await page.locator('#btn-quick-revision').click();
+  await measure(v.width+'x'+v.height+'-xat-quick',{contrast:false});
+  await page.locator('#xat-btn-close-revision').click();
  }
- action('Five views on both sides of five responsive boundaries');
+ await switchProfile(page,'cat');await mode(page,'split');
+ for(const v of matrix.boundaries){
+  await page.setViewportSize(v);
+  for(const tab of matrix.tabs){await section(page,tab);await allDetails(page,tab,'cat');await measure(v.width+'x'+v.height+'-'+tab,{contrast:false});}
+  await section(page,'overview');await page.locator('#btn-quick-revision').click();
+  await measure(v.width+'x'+v.height+'-quick',{contrast:false});await page.locator('#cat-btn-close-revision').click();
+ }
+ action('XAT and CAT views on both sides of five responsive boundaries');
 }
 module.exports={visual,boundary};

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Exam Playbook v1.0.6 — Full Codebase & Architectural QA Suite (Zero Dependencies)
+Exam Playbook v1.0.10 — Full Codebase & Architectural QA Suite (Zero Dependencies)
 ---------------------------------------------------------------------------------
 Verifies the complete strict-TS modular architecture, exam-pack registry symmetry,
 ESM dependency DAG (0 Tarjan SCCs, 0 upward numeric edges), strict-TS static
@@ -299,8 +299,96 @@ def check_exam_packs_and_domain_invariants(html_text: str) -> tuple[list[str], i
         and "'profile' in parsed ?" not in modal_txt,
     )
     assert_domain(
-        "15-bootstrap.ts binds live APP_VERSION onto documentElement.dataset.appVersion",
-        "document.documentElement.dataset.appVersion = APP_VERSION;" in boot_txt and "void APP_VERSION;" not in boot_txt,
+        "15-bootstrap.ts binds live APP_VERSION onto documentElement.dataset.appVersion and registers DOMContentLoaded",
+        "document.documentElement.dataset.appVersion = APP_VERSION;" in boot_txt
+        and "void APP_VERSION;" not in boot_txt
+        and "document.addEventListener('DOMContentLoaded'" in boot_txt,
+    )
+
+    # Restored smoke.cjs CAT strategy, logistics, contradiction & shorthand regression guards (P1 #5)
+    required_cat_anchors = (
+        "region:quick-revision",
+        "region:rule-hierarchy",
+        "region:exam-logistics",
+        "region:dilr-personal-selection",
+        "region:dilr-case-discipline",
+        "region:qa-skip-routing",
+    )
+    required_qa_skip_classes = ("L ·", "I ·", "U ·", "X ·", "T ·")
+    required_logistics_tokens = (
+        "iimcat.ac.in",
+        "Reviewed 26 Nov 2026",
+        "29 November 2026",
+        "data-source-note",
+        "Slot 1",
+        "Slot 2",
+        "Slot 3",
+    )
+    assert_domain(
+        "CAT strategy regions, 5 QA skip classes & dated source-qualified logistics preserved",
+        all(tok in cat_partials for tok in required_cat_anchors)
+        and all(tok in cat_partials for tok in required_qa_skip_classes)
+        and all(tok in cat_partials for tok in required_logistics_tokens)
+        and "data-selection-steps" in cat_partials
+        and "data-decision-grid" in cat_partials,
+    )
+
+    banned_cat_phrases = (
+        "Scan all sets blindly? Never",
+        "never even open RC #4",
+        "P&C",
+        "TSD",
+        "PLD",
+        "T&W",
+        "SI/CI",
+        "QBR",
+    )
+    assert_domain(
+        "CAT partials free of retired contradictions & unexplained shorthand",
+        all(phrase not in cat_partials for phrase in banned_cat_phrases),
+    )
+
+    # Restored responsive DOM-hook, 44px/16px/tabular-nums CSS & offline utility guards (P1 #5, P2 #19)
+    css_01 = (SRC_DIR / "css" / "01-utilities.css").read_text(encoding="utf-8")
+    css_02 = (SRC_DIR / "css" / "02-mobile-layout.css").read_text(encoding="utf-8")
+    css_03 = (SRC_DIR / "css" / "03-multi-exam.css").read_text(encoding="utf-8")
+    assert_domain(
+        "Responsive DOM hooks, 44px/16px/tabular-nums CSS & core offline utilities intact",
+        all(hook in html_text for hook in ("data-mobile-clock", "data-mode-switch", "data-xat-mode-switch", "data-responsive-table"))
+        and "min-height:44px" in css_02
+        and "font-size:16px" in css_02
+        and "font-variant-numeric:tabular-nums" in css_02
+        and "#profile-modal button{min-height:44px}" in css_03
+        and 'id="btn-import-profile-json"' in html_text
+        and "#toast{z-index:70}" in css_03
+        and all(util in css_01 for util in (".hidden{display:none}", ".bg-varc{", ".bg-dilr{", ".bg-qa{", ".z-40{", ".z-50{")),
+    )
+
+    # Multi-exam v3 visual suite parity & syntax sanity (P0 #1)
+    vis_dir = TESTS_DIR / "visual"
+    vis_files = sorted(vis_dir.glob("*.cjs")) if vis_dir.is_dir() else []
+    vis_texts = {p: p.read_text(encoding="utf-8") for p in vis_files}
+    vis_syntax_ok = True
+    for p, txt in vis_texts.items():
+        rel = str(p.relative_to(ROOT))
+        str_errs = pb_build.check_js_string_literals(txt, rel)
+        del_errs = pb_build.check_delimiters(pb_build.strip_js_comments_and_strings(txt), rel)
+        if str_errs or del_errs:
+            vis_syntax_ok = False
+            errors.extend(str_errs + del_errs)
+    vis_all = "\n".join(vis_texts.values())
+    assert_domain(
+        "Visual Playwright specs ported to v3 multi-exam (no v2 keys/IDs, clean JS syntax)",
+        len(vis_files) == 8
+        and vis_syntax_ok
+        and "cat99_emergency_v2:" not in vis_all
+        and "schemaVersion,2" not in vis_all
+        and "schemaVersion,3" in vis_all
+        and "exam_playbook_emergency_v3:" in vis_all
+        and "#btn-close-revision" not in vis_all
+        and "#btn-reset-checklist" not in vis_all
+        and "#quick-revision-title" not in vis_all
+        and "data-xat-mode-switch" in vis_all,
     )
 
     return errors, passed_checks, total_checks

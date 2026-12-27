@@ -5,9 +5,9 @@ import type { RegisterSuiteFn } from '../types.ts';
 import { must } from '../types.ts';
 
 export const registerSuite: RegisterSuiteFn = ({ test, assert, createSandbox }) => {
-  test('01a. Version & constant lock: APP_VERSION=1.0.6, SCHEMA_VERSION=3, DB=exam_playbook_db', () => {
+  test('01a. Version & constant lock: APP_VERSION=1.0.10, SCHEMA_VERSION=3, DB=exam_playbook_db', () => {
     const { PB } = createSandbox();
-    assert.equal(PB.APP_VERSION, '1.0.6');
+    assert.equal(PB.APP_VERSION, '1.0.10');
     assert.equal(PB.SCHEMA_VERSION, 3);
     assert.equal(PB.DB_NAME, 'exam_playbook_db');
     assert.equal(PB.DB_VERSION, 1);
@@ -44,10 +44,40 @@ export const registerSuite: RegisterSuiteFn = ({ test, assert, createSandbox }) 
     assert.equal(Object.isFrozen(PB.CAT_ORDERS), true);
     assert.equal(Object.isFrozen(PB.CAT_FIXED_BARS), true);
 
+    for (const sectionKey of ['dilr', 'qa', 'first', 'second'] as const) {
+      const bar = PB.CAT_FIXED_BARS[sectionKey];
+      assert.equal(Object.isFrozen(bar), true, `CAT_FIXED_BARS.${sectionKey} must be frozen`);
+      let cursor = 0;
+      for (const seg of bar) {
+        assert.equal(Object.isFrozen(seg), true, `CAT_FIXED_BARS.${sectionKey} segment must be frozen`);
+        assert.equal(seg.start, cursor, `CAT_FIXED_BARS.${sectionKey}: gap/overlap before ${seg.label}`);
+        assert.ok(seg.end > seg.start, `CAT_FIXED_BARS.${sectionKey}: zero-width segment ${seg.label}`);
+        cursor = seg.end;
+      }
+      assert.equal(cursor, 40, `CAT_FIXED_BARS.${sectionKey}: must span 0–40m contiguously`);
+    }
+
+    const expectedCounts: Readonly<Record<string, number>> = { standard: 4, split: 5, readable: 4 };
     for (const mode of PB.CAT_VALID_MODES) {
       const order = PB.CAT_ORDERS[mode];
+      assert.equal(Object.isFrozen(order), true);
+      assert.equal(Object.isFrozen(order.segments), true);
+      assert.equal(order.segments.length, expectedCounts[mode]);
+      assert.ok(order.label.length > 0 && order.title.length > 0 && order.toast.length > 0);
       const totalWidth = order.segments.reduce((acc, s) => acc + s.width, 0);
       assert.equal(totalWidth, 100, `CAT ${mode}: segment widths must total 100%`);
+      let cursor = 0;
+      for (const seg of order.segments) {
+        assert.ok(seg.label.length > 0 && seg.caption.length > 0 && seg.detail.length > 0);
+        const match = /^(\d+)–(\d+)m$/.exec(seg.time);
+        assert.ok(match, `CAT ${mode}: malformed segment time ${seg.time}`);
+        const start = Number(match?.[1]);
+        const end = Number(match?.[2]);
+        assert.equal(start, cursor, `CAT ${mode}: gap/overlap at ${seg.time}`);
+        assert.equal((end - start) * 2.5, seg.width, `CAT ${mode}: width mismatch for ${seg.time}`);
+        cursor = end;
+      }
+      assert.equal(cursor, 40, `CAT ${mode}: segments must span 0–40m`);
       const pv = PB.catPlanValues(mode);
       assert.equal(pv.dilrReassess, '4–6m');
       assert.equal(pv.dilrSwitch, '6–7m');

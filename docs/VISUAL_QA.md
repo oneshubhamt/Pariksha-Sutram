@@ -2,7 +2,7 @@
 
 Optional Playwright visual and stateful browser checks live under `tests/visual/` and target the compiled single-file artifact `dist/exam-playbook.html` without adding Playwright, `pngjs`, or `pixelmatch` to `package.json`.
 
-> **Current status note:** `tests/visual/mobile-browser.cjs` is retargeted to `../../dist/exam-playbook.html`, and the dependency-free matrix contract (`node tests/visual/visual-contract.cjs`) passes. The carried-over browser specs (`visual-audit.cjs`, `visual-screens.cjs`, `visual-journeys.cjs`) still target earlier pre-v3 CAT-only DOM IDs/keys (`#quick-revision`, `#btn-close-revision`, `cat99_*`) and require a dedicated v3 selector pass before browser-tier CI runs are re-enabled against the multi-exam default.
+> **Multi-exam v3 coverage:** All 8 scripts in `tests/visual/*.cjs` target `../../dist/exam-playbook.html` with full Schema v3 multi-exam coverage — exercising the default **XAT 2027** pack (3 modes, 4 tabs, 4 disclosures, 60s revision, checklist & error log), profile switching to **CAT 99+** (3 VARC modes + reverse sync, 24 fixed segments, 7 disclosures, 60s revision), Profile Modal `inert`/focus restoration, v3 emergency journals (`exam_playbook_emergency_v3:`), and v3 portable export/reopen.
 
 ---
 
@@ -68,7 +68,7 @@ node tests/visual/visual-compare.cjs /path/to/approved /path/to/current --strict
 
 ## 5. CI Workflow & Module Map
 
-[`.github/workflows/mobile-browser.yml`](../.github/workflows/mobile-browser.yml) runs `npm run typecheck`, `python3 build.py --check`, and visual contract/syntax checks on Node 24 first, then runs browser jobs in parallel (`working` pushes run `core`; commits containing `[visual-full]` or manual dispatch select `full`).
+[`.github/workflows/mobile-browser.yml`](../.github/workflows/mobile-browser.yml) runs `npm run typecheck`, `python3 build.py --check`, and visual contract/syntax checks on Node 24 first, then runs browser jobs in parallel (`working` pushes run `core`; commits containing `[visual-full]` or manual `workflow_dispatch` select `full`).
 
 | Module (`tests/visual/`) | Role |
 | --- | --- |

@@ -81,7 +81,8 @@ export function createPersistence({
 
   function stage(record: StoredRecord): void {
     if (model.applyRecord(record)) {
-      pending.set(record.key, record);
+      const canonical = model.getRecord(record.key);
+      if (canonical) pending.set(canonical.key, canonical);
     }
   }
 

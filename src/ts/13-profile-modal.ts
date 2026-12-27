@@ -10,6 +10,7 @@ import {
   byIdOrNull,
   el,
   getFormField,
+  queryAllAs,
   readFormString,
   setFormFieldValue
 } from './02b-dom';
@@ -34,22 +35,112 @@ interface ProfileListEntry {
 
 const SECTION_INDICES = [0, 1, 2] as const;
 
+function isVisibleInTree(node: HTMLElement | null, stopAt: HTMLElement | null = null): node is HTMLElement {
+  if (!node) return false;
+  let cur: HTMLElement | null = node;
+  let reachedBoundary = stopAt === null;
+  while (cur) {
+    if (cur.hidden || cur.classList.contains('hidden')) return false;
+    if (stopAt !== null && cur === stopAt) {
+      reachedBoundary = true;
+      break;
+    }
+    cur = cur.parentElement;
+  }
+  return reachedBoundary;
+}
+
 export function createProfileModal(
   storage: PersistenceApi,
-  { onProfileChanged, onShareCleanTemplate, showToast }: ProfileModalCallbacks
+  {
+    onProfileChanged,
+    onShareCleanTemplate,
+    showToast,
+    hasUnsavedErrorDraft
+  }: ProfileModalCallbacks
 ): ProfileModalApi {
   const backdrop = byId('profile-modal-backdrop');
+  const modalEl = byId('profile-modal');
   const listEl = byId('profile-list');
   const form = byForm('custom-profile-form');
   const formHeading = byId('custom-form-heading');
 
-  function openFormFor(seedId: string | null, isClone: boolean): void {
+  let openerEl: HTMLElement | null = null;
+  let formTriggerEl: HTMLElement | null = null;
+  let formBaseline = '';
+
+  function setBackgroundInert(inert: boolean): void {
+    const targets: Array<Element | null> = [
+      byIdOrNull('playbook-header'),
+      byIdOrNull('playbook-main'),
+      document.querySelector('footer')
+    ];
+    for (const target of targets) {
+      if (target instanceof HTMLElement) {
+        target.inert = inert;
+      }
+    }
+  }
+
+  function snapshotCustomForm(): string {
+    const values: string[] = [];
+    queryAllAs(form, 'input, textarea, select', HTMLElement).forEach((ctrl) => {
+      if (
+        ctrl instanceof HTMLInputElement ||
+        ctrl instanceof HTMLTextAreaElement ||
+        ctrl instanceof HTMLSelectElement
+      ) {
+        values.push(`${ctrl.name}=${ctrl.value}`);
+      }
+    });
+    return values.join('\u0000');
+  }
+
+  function hasUnsavedCustomDraft(): boolean {
+    return !form.hidden && snapshotCustomForm() !== formBaseline;
+  }
+
+  function confirmErrorDraftSwitch(): boolean {
+    if (!hasUnsavedErrorDraft?.()) return true;
+    return window.confirm(
+      'You have an unsaved error-log draft for the current profile. Switch exam profile anyway? Your draft will be kept for when you return.'
+    );
+  }
+
+  function getModalFocusables(): HTMLElement[] {
+    return queryAllAs(modalEl, 'button, input, select, textarea, a, [tabindex]', HTMLElement).filter(
+      (node) => {
+        if (!isVisibleInTree(node, modalEl)) return false;
+        if (node instanceof HTMLInputElement && node.type === 'hidden') return false;
+        if (
+          (node instanceof HTMLButtonElement ||
+            node instanceof HTMLInputElement ||
+            node instanceof HTMLSelectElement ||
+            node instanceof HTMLTextAreaElement) &&
+          node.disabled
+        ) {
+          return false;
+        }
+        if (node instanceof HTMLAnchorElement && !node.hasAttribute('href')) return false;
+        const tabIdx = node.getAttribute('tabindex');
+        if (tabIdx !== null && Number(tabIdx) < 0) return false;
+        return true;
+      }
+    );
+  }
+
+  function openFormFor(
+    seedId: string | null,
+    isClone: boolean,
+    trigger: HTMLElement | null = null
+  ): void {
     const state = storage.view();
     const existing = seedId ? state.customProfiles[seedId] : undefined;
     const data: CustomProfile = isClone
       ? cloneSeedFor(seedId, state.customProfiles)
       : existing ?? cloneSeedFor(null, state.customProfiles);
 
+    formTriggerEl = trigger;
     form.hidden = false;
     setFormFieldValue(form, 'id', !isClone && seedId ? seedId : '');
     formHeading.textContent =
@@ -75,15 +166,49 @@ export function createProfileModal(
       setFormFieldValue(form, `s${i}_rules`, s.rules || '');
     }
     setFormFieldValue(form, 'checklistLines', data.checklist.join('\n'));
+    formBaseline = snapshotCustomForm();
     form.scrollIntoView({ block: 'nearest' });
     getFormField(form, 'name')?.focus();
   }
 
-  function close(): void {
+  function cancelCustomForm(): void {
+    if (
+      hasUnsavedCustomDraft() &&
+      !window.confirm('Discard unsaved custom profile changes?')
+    ) {
+      return;
+    }
+    form.hidden = true;
+    formBaseline = '';
+    const nextFocus = isVisibleInTree(formTriggerEl, modalEl)
+      ? formTriggerEl
+      : byIdOrNull('btn-new-custom-profile') ?? byIdOrNull('btn-close-profile-modal');
+    formTriggerEl = null;
+    nextFocus?.focus();
+  }
+
+  function requestClose(force = false): boolean {
+    if (
+      !force &&
+      hasUnsavedCustomDraft() &&
+      !window.confirm('Discard unsaved custom profile changes?')
+    ) {
+      return false;
+    }
     backdrop.hidden = true;
     form.hidden = true;
+    formBaseline = '';
+    formTriggerEl = null;
+    setBackgroundInert(false);
     byIdOrNull('btn-exam-profile')?.setAttribute('aria-expanded', 'false');
-    byIdOrNull('btn-exam-profile')?.focus();
+    const restoreTarget = isVisibleInTree(openerEl) ? openerEl : byIdOrNull('btn-exam-profile');
+    openerEl = null;
+    restoreTarget?.focus();
+    return true;
+  }
+
+  function close(): void {
+    requestClose(true);
   }
 
   function renderList(): void {
@@ -130,8 +255,18 @@ export function createProfileModal(
       );
 
       const actions = el('div', { className: 'flex flex-wrap items-center gap-2 text-xs' });
-      const addAction = (label: string, className: string, onClick: () => void): void => {
-        actions.append(el('button', { type: 'button', text: label, className, onClick }));
+      const addAction = (
+        label: string,
+        className: string,
+        onClick: (btn: HTMLButtonElement) => void
+      ): void => {
+        const btn = el('button', {
+          type: 'button',
+          text: label,
+          className,
+          onClick: () => onClick(btn)
+        });
+        actions.append(btn);
       };
 
       if (!isActive) {
@@ -139,9 +274,16 @@ export function createProfileModal(
           'Switch to exam',
           'px-2.5 py-1 rounded-md bg-ink dark:bg-darkInk text-canvas dark:text-darkCanvas font-semibold',
           () => {
+            if (!confirmErrorDraftSwitch()) return;
+            if (
+              hasUnsavedCustomDraft() &&
+              !window.confirm('Discard unsaved custom profile changes and switch exam?')
+            ) {
+              return;
+            }
             storage.setRecord('pref:activeProfile', p.id);
             onProfileChanged();
-            close();
+            requestClose(true);
             showToast(`Switched to ${p.name}`);
           }
         );
@@ -149,16 +291,17 @@ export function createProfileModal(
       addAction(
         'Clone',
         'px-2.5 py-1 rounded-md border border-hairline dark:border-darkHairline font-medium',
-        () => openFormFor(p.id, true)
+        (btn) => openFormFor(p.id, true, btn)
       );
       if (!p.builtIn) {
         addAction(
           'Edit',
           'px-2.5 py-1 rounded-md border border-hairline dark:border-darkHairline font-medium',
-          () => openFormFor(p.id, false)
+          (btn) => openFormFor(p.id, false, btn)
         );
         addAction('Delete', 'px-2 py-1 text-alert underline font-medium', () => {
           if (!window.confirm(`Delete custom profile "${p.name}"?`)) return;
+          if (active.id === p.id && !confirmErrorDraftSwitch()) return;
           storage.setRecord(`profile:${p.id}`, null);
           if (active.id === p.id) {
             storage.setRecord('pref:activeProfile', getDefaultExamPack().id);
@@ -183,13 +326,27 @@ export function createProfileModal(
     }
   }
 
-  function open(editCustomId: string | null = null): void {
+  function openModal(editCustomId: string | null, trigger: HTMLElement | null): void {
+    openerEl =
+      trigger ??
+      (document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : byIdOrNull('btn-exam-profile'));
     backdrop.hidden = false;
+    setBackgroundInert(true);
     byIdOrNull('btn-exam-profile')?.setAttribute('aria-expanded', 'true');
     renderList();
-    if (editCustomId) openFormFor(editCustomId, false);
-    else form.hidden = true;
-    byIdOrNull('btn-close-profile-modal')?.focus();
+    if (editCustomId) {
+      openFormFor(editCustomId, false, null);
+    } else {
+      form.hidden = true;
+      formBaseline = '';
+      byIdOrNull('btn-close-profile-modal')?.focus();
+    }
+  }
+
+  function open(editCustomId: string | null = null): void {
+    openModal(editCustomId, null);
   }
 
   function exportActiveProfileJson(): void {
@@ -224,28 +381,62 @@ export function createProfileModal(
   }
 
   function bind(): void {
-    byIdOrNull('btn-exam-profile')?.addEventListener('click', () => open());
-    byIdOrNull('btn-close-profile-modal')?.addEventListener('click', close);
+    byIdOrNull('btn-exam-profile')?.addEventListener('click', () => {
+      openModal(null, byIdOrNull('btn-exam-profile'));
+    });
+    byIdOrNull('btn-close-profile-modal')?.addEventListener('click', () => {
+      requestClose(false);
+    });
     byIdOrNull('btn-edit-active-custom')?.addEventListener('click', () => {
       const active = resolveActiveProfile(storage.view());
-      if (active.kind === 'custom') open(active.id);
+      if (active.kind === 'custom') {
+        openModal(active.id, byIdOrNull('btn-edit-active-custom'));
+      }
     });
     backdrop.addEventListener('click', (event) => {
-      if (event.target === backdrop) close();
+      if (event.target === backdrop) requestClose(false);
     });
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !backdrop.hidden) close();
+      if (backdrop.hidden) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        requestClose(false);
+        return;
+      }
+      if (event.key === 'Tab') {
+        const focusables = getModalFocusables();
+        if (focusables.length === 0) {
+          event.preventDefault();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const activeEl = document.activeElement;
+        const idx = activeEl instanceof HTMLElement ? focusables.indexOf(activeEl) : -1;
+        if (event.shiftKey) {
+          if (idx <= 0 && last) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if ((idx < 0 || idx === focusables.length - 1) && first) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     });
 
-    byIdOrNull('btn-new-custom-profile')?.addEventListener('click', () => openFormFor(null, false));
-    byIdOrNull('btn-cancel-custom-form')?.addEventListener('click', () => {
-      form.hidden = true;
+    byIdOrNull('btn-new-custom-profile')?.addEventListener('click', () => {
+      openFormFor(null, false, byIdOrNull('btn-new-custom-profile'));
     });
+    byIdOrNull('btn-cancel-custom-form')?.addEventListener('click', cancelCustomForm);
     byIdOrNull('btn-share-clean-html')?.addEventListener('click', () => {
-      close();
+      if (!requestClose(false)) return;
       void onShareCleanTemplate();
     });
     byIdOrNull('btn-export-profile-json')?.addEventListener('click', exportActiveProfileJson);
+    byIdOrNull('btn-import-profile-json')?.addEventListener('click', () => {
+      byIdOrNull('input-import-profile-json')?.click();
+    });
 
     byIdOrNull('input-import-profile-json')?.addEventListener('change', async (event) => {
       if (!(event.target instanceof HTMLInputElement)) return;
@@ -261,12 +452,19 @@ export function createProfileModal(
         ) {
           throw new Error('Invalid profile format');
         }
+        if (!confirmErrorDraftSwitch()) return;
+        if (
+          hasUnsavedCustomDraft() &&
+          !window.confirm('Discard unsaved custom profile changes and activate imported profile?')
+        ) {
+          return;
+        }
         const prof = parsed.profile;
         const newId = `cust_${Date.now().toString(36)}_${uid().slice(0, 8)}`;
         storage.setRecord(`profile:${newId}`, prof);
         storage.setRecord('pref:activeProfile', newId);
         onProfileChanged();
-        renderList();
+        requestClose(true);
         showToast(`Imported & activated: ${prof.name}`);
       } catch (err: unknown) {
         console.warn('Profile import failed:', err);
@@ -300,10 +498,12 @@ export function createProfileModal(
         showToast('Please complete all required profile fields');
         return;
       }
+      const active = resolveActiveProfile(storage.view());
+      if (id !== active.id && !confirmErrorDraftSwitch()) return;
       storage.setRecord(`profile:${id}`, profile);
       storage.setRecord('pref:activeProfile', id);
       onProfileChanged();
-      close();
+      requestClose(true);
       showToast(`Saved & activated: ${profile.name}`);
     });
   }

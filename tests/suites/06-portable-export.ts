@@ -43,6 +43,7 @@ export const registerSuite: RegisterSuiteFn = ({ test, assert, createSandbox }) 
     const fallback = sb.getEl('export-fallback');
     assert.equal(fallback.hidden, false);
     assert.equal(fallback.download, 'xat_2027_exam_day_playbook.html');
+    assert.equal(sb.getEl('toast').textContent, 'Personal HTML backup ready — use the download link if needed');
 
     const exportedHtml = must(sb.blobs.get(fallback.href)).text;
     assert.ok(exportedHtml.startsWith('<!DOCTYPE html>\n<html'));

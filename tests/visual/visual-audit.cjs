@@ -1,5 +1,5 @@
 'use strict';
-// Native layout audit. Evaluated inside the browser; no application hooks.
+// Native layout audit for multi-exam v3. Evaluated inside the browser; no application hooks.
 // Errors are deterministic geometric failures. Contrast/intentional desktop
 // mini-segment clipping are review warnings, not false claims of WCAG compliance.
 async function audit(page,{pinned=false,contrast=true}={}){
@@ -40,11 +40,17 @@ async function audit(page,{pinned=false,contrast=true}={}){
    const overlapX=Math.min(x.right,y.right)-Math.max(x.left,y.left),overlapY=Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top);
    if(overlapX>2&&overlapY>2)issue('error','overlapping-controls',group[i],{other:describe(group[j]),overlapX,overlapY});
   }
-  for(const group of [...document.querySelectorAll('[data-mode-switch]')].filter(visible)){
-   const buttons=[...group.querySelectorAll('button[data-varc-order]')],boxes=buttons.map(rect),container=rect(group);
-   if(boxes.length!==3||buttons.some(b=>!visible(b)))issue('error','mode-switch-count',group,{count:boxes.length});
-   else if(boxes.some((b,i)=>Math.abs(b.top-boxes[0].top)>1||Math.abs(b.bottom-boxes[0].bottom)>1||b.width<43.5||b.height<43.5||b.left<container.left-1||b.right>container.right+1||(i>0&&b.left<boxes[i-1].right-1)))issue('error','mode-switch-single-row',group,{buttons:boxes.map(b=>({x:b.x,y:b.y,width:b.width,height:b.height}))});
-   if(buttons.filter(b=>b.getAttribute('aria-pressed')==='true').length!==1)issue('error','mode-switch-selection',group,{});
+  const modeGroups=[
+   {selector:'[data-mode-switch]',btnSelector:'button[data-varc-order]'},
+   {selector:'[data-xat-mode-switch]',btnSelector:'button[data-xat-order]'}
+  ];
+  for(const spec of modeGroups){
+   for(const group of [...document.querySelectorAll(spec.selector)].filter(visible)){
+    const buttons=[...group.querySelectorAll(spec.btnSelector)],boxes=buttons.map(rect),container=rect(group);
+    if(boxes.length!==3||buttons.some(b=>!visible(b)))issue('error','mode-switch-count',group,{count:boxes.length});
+    else if(boxes.some((b,i)=>Math.abs(b.top-boxes[0].top)>1||Math.abs(b.bottom-boxes[0].bottom)>1||b.width<43.5||b.height<43.5||b.left<container.left-1||b.right>container.right+1||(i>0&&b.left<boxes[i-1].right-1)))issue('error','mode-switch-single-row',group,{buttons:boxes.map(b=>({x:b.x,y:b.y,width:b.width,height:b.height}))});
+    if(buttons.filter(b=>b.getAttribute('aria-pressed')==='true').length!==1)issue('error','mode-switch-selection',group,{});
+   }
   }
   const storageStatus=document.querySelector('#storage-status');
   if(storageStatus?.textContent==='Saved'&&visible(storageStatus))issue('error','routine-save-status-visible',storageStatus,{});
@@ -55,11 +61,12 @@ async function audit(page,{pinned=false,contrast=true}={}){
    if(navRect.top< -2||navRect.top>12||header.bottom>Math.min(160,height/3))issue('error','sticky-navigation',null,{navTop:navRect.top,headerBottom:header.bottom});
   }
   if(width>=height&&height<=500&&getComputedStyle(document.querySelector('#playbook-header')).position==='sticky')issue('error','landscape-sticky-header',null,{height});
-  for(const e of [...document.querySelectorAll('main [data-plan]')].filter(visible)){
-   if(!e.textContent.trim()||/^(undefined|null|NaN)$/.test(e.textContent.trim()))issue('error','empty-plan-binding',e,{key:e.dataset.plan});
+  for(const e of [...document.querySelectorAll('main [data-plan],main [data-xat-plan]')].filter(visible)){
+   if(!e.textContent.trim()||/^(undefined|null|NaN)$/.test(e.textContent.trim()))issue('error','empty-plan-binding',e,{key:e.dataset.plan||e.dataset.xatPlan});
   }
   const selector='main .print-card,main [data-cell-value],main [data-strategy-body],main [data-selection-steps]>li,main [data-decision-grid]>div,main p,main li,main h2,main h3,main h4,main dd,main textarea,main input:not([type=checkbox]),main select,main button,main summary,main [data-mobile-clock]>* ,main [data-recovery-clock]>*';
   const elements=[...new Set(document.querySelectorAll(selector))].filter(visible);
+  const secondaryControlSel='summary,.varc-order-btn,.xat-order-btn,#cat-btn-close-revision,#xat-btn-close-revision,#custom-btn-close-revision,#cat-btn-reset-checklist,#xat-btn-reset-checklist,#custom-btn-reset-checklist,#error-log-form button,#error-log-list button';
   for(const e of elements){
    const r=rect(e),style=getComputedStyle(e),clock=e.parentElement?.hasAttribute('data-mobile-clock'),recovery=e.parentElement?.hasAttribute('data-recovery-clock');
    if(r.width<=0||r.height<=0){issue('error','zero-size',e,{});continue;}
@@ -75,7 +82,7 @@ async function audit(page,{pinned=false,contrast=true}={}){
    if(!native&&e.clientHeight>0&&e.scrollHeight>e.clientHeight+3&&(clock||recovery||/hidden|clip/.test(style.overflowY)))issue(narrowClock?'warning':'error','vertical-clipping',e,{client:e.clientHeight,scroll:e.scrollHeight});
    if(mobile&&clock&&r.height<43.5)issue('error','mobile-clock-height',e,{height:r.height});
    if(mobile&&e.matches('main textarea,main input:not([type=checkbox]),main select')&&parseFloat(style.fontSize)<15.9)issue('warning','small-mobile-field-font',e,{fontSize:style.fontSize});
-   if(e.matches('summary,.varc-order-btn,#btn-close-revision,#error-log-form button,#error-log-list button')&&r.height<43.5)issue('warning','small-secondary-control',e,{height:r.height,width:r.width});
+   if(e.matches(secondaryControlSel)&&r.height<43.5)issue('warning','small-secondary-control',e,{height:r.height,width:r.width});
   }
   // Simple contrast estimate from computed solid backgrounds. Gradients, images,
   // transparency groups and native controls are deliberately not guessed.

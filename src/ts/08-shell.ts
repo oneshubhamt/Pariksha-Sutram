@@ -10,7 +10,7 @@ import {
   TAB_INACTIVE_CLASS,
   TAB_KEYS
 } from './01-constants';
-import { isOneOf } from './02a-utils-pure';
+import { isOneOf, slugifyFilename } from './02a-utils-pure';
 import { byId, byIdOrNull, el, queryAllAs, queryOneAs, setTextById } from './02b-dom';
 import { resolveActiveProfile } from './03-profiles';
 import type {
@@ -68,6 +68,8 @@ export function createShell(storage: PersistenceApi): ShellApi {
       qr.hidden = !showQr;
       full.hidden = showQr;
     }
+    const sharedTools = byIdOrNull('shared-overview-tools');
+    if (sharedTools) sharedTools.hidden = revisionOpen;
     byIdOrNull('btn-quick-revision')?.setAttribute('aria-pressed', String(revisionOpen));
     if (focus) {
       const activeSpec = revisionSpecs.get(active.viewKey);
@@ -88,6 +90,10 @@ export function createShell(storage: PersistenceApi): ShellApi {
     setTextById('brand-subtitle', m.subtitle);
     setTextById('exam-pill-label', m.shortPill);
     setTextById('footer-brand', m.footer);
+    const fallback = byIdOrNull('export-fallback');
+    if (fallback instanceof HTMLAnchorElement) {
+      fallback.download = `${slugifyFilename(m.shortPill)}_exam_day_playbook.html`;
+    }
 
     for (const t of m.tabs) {
       const btn = byIdOrNull(`tab-${t.key}`);

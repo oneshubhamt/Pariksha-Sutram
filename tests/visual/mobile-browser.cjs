@@ -1,5 +1,6 @@
 'use strict';
-// Development-only runner targeting dist/exam-playbook.html. See tests/visual/visual-matrix.cjs for the coverage policy.
+// Development-only runner targeting dist/exam-playbook.html (v3 multi-exam).
+// See tests/visual/visual-matrix.cjs for the coverage policy.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),crypto=require('node:crypto');
 const {pathToFileURL}=require('node:url');
 const matrix=require('./visual-matrix.cjs'),{audit}=require('./visual-audit.cjs'),{writeReport}=require('./visual-report.cjs');
@@ -7,11 +8,12 @@ const {runJourney}=require('./visual-journeys.cjs'),{visual,boundary}=require('.
 const input=path.resolve(__dirname,'../../dist/exam-playbook.html'),output=path.resolve(process.env.CAT_SCREENSHOTS||path.join(__dirname,'../../artifacts/mobile'));
 const tier=process.env.CAT_TIER||'core',plan=matrix.select(tier,process.env.CAT_ENGINE||'',process.env.CAT_PROFILE||'');
 const descriptors=[...plan.visual.map(p=>({...p,kind:'visual'})),...plan.stateful.map(p=>({...p,kind:'journey'})),...(plan.boundary?[{id:'boundaries',kind:'boundary',engine:'chromium',width:639,height:900,theme:'light',reason:'Both sides of responsive breakpoints and short landscape'}]:[])];
-const report={version:2,tier,platform:process.platform,arch:process.arch,commit:process.env.GITHUB_SHA||'local',startedAt:new Date().toISOString(),planned:descriptors,scenarios:[]};
+const report={version:3,tier,platform:process.platform,arch:process.arch,commit:process.env.GITHUB_SHA||'local',startedAt:new Date().toISOString(),planned:descriptors,scenarios:[]};
+const PROFILE_NAMES={xat:'XAT 2027',cat:'CAT 99+ Playbook'};
 const top=page=>page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
 async function ready(page,url){
  await page.goto(url,{waitUntil:'load'});
- await page.waitForFunction(()=>!document.body.inert&&document.querySelector('#storage-status')?.textContent!=='Loading…'&&!!document.querySelector('[data-fixed-segment] [data-clock-time]')?.textContent);
+ await page.waitForFunction(()=>!document.body.inert&&document.querySelector('#storage-status')?.textContent!=='Loading…'&&!!document.querySelector('[data-fixed-segment] [data-clock-time]')?.textContent&&!!document.querySelector('#xat-master-bar > button'));
  await page.evaluate(()=>document.fonts.ready.then(()=>true));
 }
 async function section(page,tab){
@@ -27,9 +29,29 @@ async function theme(page,dark){
  assert.equal(await btn.getAttribute('aria-pressed'),String(dark));
  assert.equal(await page.locator('html').evaluate(e=>e.classList.contains('dark')),dark);
 }
+async function switchProfile(page,profileId){
+ const view=page.locator('#panel-overview [data-profile-view="'+profileId+'"]');
+ if(await view.evaluate(e=>!e.hidden))return;
+ await top(page);
+ await page.locator('#btn-exam-profile').click();
+ await page.locator('#profile-modal-backdrop').waitFor({state:'visible'});
+ const name=PROFILE_NAMES[profileId]||profileId;
+ const card=page.locator('#profile-list .profile-card',{hasText:name}).first();
+ await card.getByRole('button',{name:'Switch to exam',exact:true}).click();
+ await page.locator('#profile-modal-backdrop').waitFor({state:'hidden'});
+ assert.equal(await view.evaluate(e=>e.hidden),false,'Active view must switch to '+profileId);
+ await top(page);
+}
+async function xatMode(page,key){
+ const btn=page.locator('#panel-overview [data-profile-view="xat"] [data-xat-order="'+key+'"]');
+ await btn.click();
+ assert.equal(await btn.getAttribute('aria-pressed'),'true');
+ assert.equal(await page.locator('#xat-master-bar > button').count(),4);
+ assert((await page.locator('#panel-overview [data-profile-view="xat"] [data-xat-plan="orderSummary"]').textContent()).trim().length>0);
+}
 async function mode(page,key,tab='overview'){
- await page.locator('#panel-'+tab+' [data-varc-order="'+key+'"]').click();
- for(const p of ['overview','varc'])assert.equal(await page.locator('#panel-'+p+' [data-varc-order="'+key+'"]').getAttribute('aria-pressed'),'true');
+ await page.locator('#panel-'+tab+' [data-profile-view="cat"] [data-varc-order="'+key+'"]').click();
+ for(const p of ['overview','varc'])assert.equal(await page.locator('#panel-'+p+' [data-profile-view="cat"] [data-varc-order="'+key+'"]').getAttribute('aria-pressed'),'true');
  const expected={standard:4,split:5,readable:4}[key];
  assert.equal(await page.locator('#overview-varc-bar > *').count(),expected);
  assert.equal(await page.locator('#varc-tab-bar > *').count(),expected);
@@ -38,9 +60,14 @@ async function disclosure(locator,open){
  if((await locator.evaluate(e=>e.open))!==open)await locator.locator(':scope > summary').click();
  assert.equal(await locator.evaluate(e=>e.open),open);
 }
-async function allDetails(page,tab){
- for(const item of await page.locator('#panel-'+tab+' :is([data-strategy-detail],[data-overview-detail])').all())await disclosure(item,true);
- if(tab==='overview')await disclosure(page.locator('[data-glossary]'),true);
+async function allDetails(page,tab,profileId='cat'){
+ const scoped=page.locator('#panel-'+tab+' [data-profile-view="'+profileId+'"] :is([data-strategy-detail],[data-overview-detail])');
+ for(const item of await scoped.all())await disclosure(item,true);
+ if(tab==='overview'){
+  for(const shared of await page.locator('#shared-overview-tools [data-overview-detail]').all())await disclosure(shared,true);
+  const glossary=page.locator('#panel-overview [data-profile-view="'+profileId+'"] [data-glossary]');
+  if(await glossary.count())await disclosure(glossary.first(),true);
+ }
 }
 async function bring(page,locator){
  await locator.evaluate(el=>{
@@ -115,7 +142,7 @@ async function runScenario(browser,desc,origin){
   if(desc.kind!=='journey')await page.clock.setFixedTime(new Date('2026-11-26T06:30:00Z'));
   const url=hosted?origin+'/':pathToFileURL(input).href;
   await ready(page,url);await theme(page,desc.theme==='dark');
-  const api={page,ctx,browser,desc,origin,url,dir,ready,top,section,theme,mode,disclosure,allDetails,bring,measure,snap,action,captureEvents};
+  const api={page,ctx,browser,desc,origin,url,dir,ready,top,section,theme,switchProfile,xatMode,mode,disclosure,allDetails,bring,measure,snap,action,captureEvents};
   await ({visual,boundary,journey:runJourney}[desc.kind])(api);
   assert.deepEqual(rec.networkRequests,[],'Unexpected external network requests');
   assert.deepEqual(rec.runtimeErrors,[],'Unhandled browser exceptions');

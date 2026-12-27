@@ -1,6 +1,6 @@
 # Architecture
 
-**Exam Playbook** (`v1.0.6`, `SCHEMA_VERSION = 3`) uses a strict TypeScript 7.1 ES module architecture split into an **exam-agnostic core engine** (`src/ts/`) and **extensible exam-family packs** (`src/exams/<family>/<pack>/`), compiled by [`build.py`](../build.py) and `esbuild` into a single 100% offline HTML file (`dist/exam-playbook.html`).
+**Exam Playbook** (`v1.0.10`, `SCHEMA_VERSION = 3`) uses a strict TypeScript 7.1 ES module architecture split into an **exam-agnostic core engine** (`src/ts/`) and **extensible exam-family packs** (`src/exams/<family>/<pack>/`), compiled by [`build.py`](../build.py) and `esbuild` into a single 100% offline HTML file (`dist/exam-playbook.html`).
 
 ---
 
@@ -161,5 +161,5 @@ Adding a new built-in exam strategy (for example, `gmat-focus` inside a new `mba
 
 `python3 build.py --check` and `python3 tests/qa_full.py` enforce all of the following:
 - **Strict TypeScript 7.1 (`tsc --noEmit`):** Enforces `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noUnusedLocals`, `noUnusedParameters`, `isolatedModules`, `verbatimModuleSyntax`, `erasableSyntaxOnly`, `0` `any`, `0` `@ts-*`, and `0` `!` non-null assertions across both `src/` and `tests/`.
-- **Single-file offline HTML & bundle integrity:** 4 `<style>` blocks (no `@import` or `url()`), balanced HTML tags, 118 unique DOM IDs, valid `aria-controls`/`aria-labelledby`/`for` targets, empty v3 `#embedded-user-state`, classic IIFE inside `#cat-app` with zero ES module syntax and zero `__PLAYBOOK__` leakage, zero external runtime resource tags, and zero runtime network APIs.
+- **Single-file offline HTML & bundle integrity:** 4 `<style>` blocks (no `@import` or `url()`), balanced HTML tags, 119 unique DOM IDs, valid `aria-controls`/`aria-labelledby`/`for` targets, empty v3 `#embedded-user-state`, classic IIFE inside `#cat-app` with zero ES module syntax and zero `__PLAYBOOK__` leakage, zero external runtime resource tags, and zero runtime network APIs.
 - **Architectural boundary locks:** `0` circular Tarjan SCCs, `0` upward numeric DAG edges in `src/ts/`, DOM-free core/catalog modules (`01`..`05`, `types/*`, `strategy.ts`, `meta.ts`, `_catalog.ts`), exam-agnostic core (`03`, `08`..`14`), single `localStorage.setItem(` (`06-persistence.ts`), single `.outerHTML` (`14-export.ts`), `_views.ts` isolation (`15-bootstrap.ts` only), `EXAM_PACK_PATHS` ↔ `_catalog.ts` ↔ `_views.ts` symmetry, offline CSS sync, doc link/module checks, and automatic `node tests/behavioral.ts` execution when `node` is on `PATH`.

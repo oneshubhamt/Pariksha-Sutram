@@ -147,6 +147,10 @@ export function createRecordModel(writer: string): RecordModelApi {
     return state;
   }
 
+  function getRecord(key: RecordKey): StoredRecord | undefined {
+    return records.get(key);
+  }
+
   function recordTime(key: RecordKey): number {
     return records.get(key)?.time ?? 0;
   }
@@ -162,6 +166,7 @@ export function createRecordModel(writer: string): RecordModelApi {
 
   return Object.freeze({
     view,
+    getRecord,
     recordTime,
     allRecords,
     safeSnapshot,

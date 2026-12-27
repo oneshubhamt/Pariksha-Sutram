@@ -62,8 +62,45 @@ export function initialState(): PlaybookState {
   };
 }
 
+const RECORD_KEYS: readonly string[] = Object.freeze(['key', 'value', 'time', 'seq', 'writer']);
+const CUSTOM_SECTION_KEYS: readonly string[] = Object.freeze([
+  'short',
+  'title',
+  'target',
+  'phases',
+  'moveon',
+  'rules'
+]);
+const CUSTOM_PROFILE_KEYS: readonly string[] = Object.freeze([
+  'name',
+  'badge',
+  'subtitle',
+  'goal',
+  'scoringRule',
+  'priorityRule',
+  'sections',
+  'checklist'
+]);
+const ERROR_ENTRY_KEYS: readonly string[] = Object.freeze([
+  'profile',
+  'date',
+  'section',
+  'category',
+  'status',
+  'reference',
+  'cause',
+  'correction',
+  'marks',
+  'minutes'
+]);
+
+function hasExactKeys(obj: Record<string, unknown>, allowed: readonly string[]): boolean {
+  const keys = Object.keys(obj);
+  return keys.length === allowed.length && keys.every((k) => allowed.includes(k));
+}
+
 function isValidCustomSection(value: unknown): value is CustomSection {
-  if (!isRecord(value)) return false;
+  if (!isRecord(value) || !hasExactKeys(value, CUSTOM_SECTION_KEYS)) return false;
   return (
     typeof value.short === 'string' &&
     value.short.trim().length > 0 &&
@@ -83,7 +120,7 @@ function isValidCustomSection(value: unknown): value is CustomSection {
 }
 
 export function isValidCustomProfile(value: unknown): value is CustomProfile {
-  if (!isRecord(value)) return false;
+  if (!isRecord(value) || !hasExactKeys(value, CUSTOM_PROFILE_KEYS)) return false;
   if (typeof value.name !== 'string' || !value.name.trim() || value.name.length > MAX_PROFILE_NAME_LEN) {
     return false;
   }
@@ -109,16 +146,16 @@ export function isValidCustomProfile(value: unknown): value is CustomProfile {
 }
 
 export function isValidErrorEntry(value: unknown): value is ErrorEntry {
-  if (!isRecord(value)) return false;
+  if (!isRecord(value) || !hasExactKeys(value, ERROR_ENTRY_KEYS)) return false;
   return (
     typeof value.profile === 'string' &&
     PROFILE_ID_RE.test(value.profile) &&
     isValidIsoDate(value.date) &&
     typeof value.section === 'string' &&
-    value.section.length > 0 &&
+    value.section.trim().length > 0 &&
     value.section.length <= MAX_ERROR_SECTION_LEN &&
     typeof value.category === 'string' &&
-    value.category.length > 0 &&
+    value.category.trim().length > 0 &&
     value.category.length <= MAX_ERROR_CATEGORY_LEN &&
     isOneOf(ERROR_STATUSES, value.status) &&
     typeof value.reference === 'string' &&
@@ -143,7 +180,7 @@ export function isValidErrorEntry(value: unknown): value is ErrorEntry {
 }
 
 export function isValidRecord(value: unknown): value is StoredRecord {
-  if (!isRecord(value)) return false;
+  if (!isRecord(value) || !hasExactKeys(value, RECORD_KEYS)) return false;
   const { key, time, seq, writer } = value;
   if (
     typeof key !== 'string' ||

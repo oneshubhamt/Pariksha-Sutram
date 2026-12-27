@@ -63,7 +63,12 @@ export function formatRange(values: readonly number[]): string {
 }
 
 export function slugifyFilename(label: string): string {
-  return label.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+  return (
+    label
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '') || 'exam'
+  );
 }
 
 export function parsePhases(str: string): readonly ParsedPhase[] {

@@ -12,7 +12,7 @@ import type {
   XatOrderMode
 } from './types/index';
 
-export const APP_VERSION = '1.0.6';
+export const APP_VERSION = '1.0.10';
 export const SCHEMA_VERSION = 3 as const;
 
 export const DB_NAME = 'exam_playbook_db';

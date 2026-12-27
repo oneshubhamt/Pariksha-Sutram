@@ -38,6 +38,11 @@ const XAT_META: ProfileDisplayMeta = Object.freeze({
     varc: 'Log VA/RC traps, grammar rules you missed, poem cues, or 50/50 overthinking checks...',
     dilr: 'Log your 1-page Personal Bias Log: which reflex fooled you vs XLRI precedent rule...',
     qa: 'Log Geometry/Mensuration/Stats formulas, DI skip lessons, or DS boundary traps...'
+  }),
+  errorPlaceholders: Object.freeze({
+    reference: 'e.g. XAT 2026, DM Set 3, Q14',
+    cause: 'e.g. Talked myself out of the plain option on a 50/50 without naming a flaw.',
+    correction: 'e.g. Run 15s Prosecutor tie-break; keep obvious answer unless a text-backed flaw exists.'
   })
 });
 

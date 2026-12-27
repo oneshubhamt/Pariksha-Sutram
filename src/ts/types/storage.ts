@@ -8,6 +8,7 @@ export type RecordFilterFn = (record: StoredRecord) => boolean;
 
 export interface RecordModelApi {
   readonly view: () => PlaybookState;
+  readonly getRecord: (key: RecordKey) => StoredRecord | undefined;
   readonly recordTime: (key: RecordKey) => number;
   readonly allRecords: () => StoredRecord[];
   readonly safeSnapshot: (filterFn?: RecordFilterFn) => string;
