@@ -1,0 +1,44 @@
+name: Build dist HTML
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-dist-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - name: Install build devDependencies
+        run: npm ci
+      - name: Build single-file offline dist/exam-playbook.html
+        run: python3 build.py
+      - name: Summarize artifact
+        run: |
+          python3 -c '
+          import hashlib, pathlib
+          p = pathlib.Path("dist/exam-playbook.html")
+          data = p.read_bytes()
+          digest = hashlib.sha256(data).hexdigest()[:12]
+          print(f"### Exam Playbook dist\n- File: `{p}`\n- Size: `{len(data):,}` bytes\n- SHA-256: `{digest}`\n")
+          ' >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload dist/exam-playbook.html
+        uses: actions/upload-artifact@v4
+        with:
+          name: exam-playbook-html
+          path: dist/exam-playbook.html
+          if-no-files-found: error
+          retention-days: 90
