@@ -1,6 +1,6 @@
 # Exam Playbook
 
-**Exam Playbook** (`v1.0.11`, `SCHEMA_VERSION = 3`) is a local-first, extensible multi-exam strategy and exam-day execution workspace compiled into a **single 100% offline HTML file** (`dist/exam-playbook.html`). Strict TypeScript 7.1 ES modules (`src/ts/`, `src/exams/`) and modular CSS (`src/css/`) are bundled via `esbuild` and stitched by Python 3 stdlib (`build.py`) with strictly zero runtime dependencies and no PWA/Service Worker footprint.
+**Exam Playbook** (`v1.0.12`, `SCHEMA_VERSION = 3`) is a local-first, extensible multi-exam strategy and exam-day execution workspace compiled into a **single 100% offline HTML file** (`dist/exam-playbook.html`). Strict TypeScript 7.1 ES modules (`src/ts/`, `src/exams/`) and modular CSS (`src/css/`) are bundled via `esbuild` and stitched by Python 3 stdlib (`build.py`) with strictly zero runtime dependencies and no PWA/Service Worker footprint.
 
 ## Quick Start & Build
 
@@ -12,7 +12,7 @@ npm run typecheck                # Strict tsc --noEmit (tsconfig.json + tsconfig
 python3 build.py                 # Build single-file offline dist/exam-playbook.html
 python3 build.py --check         # Build + offline CSS + tsc --noEmit + full CLEER QA + behavioral tests
 python3 build.py --out path.html # Optional custom single-file output path
-node tests/behavioral.ts         # Standalone Node 24+ typed VM behavioral suite (6 suites)
+node tests/behavioral.ts         # Standalone Node 24+ typed VM behavioral suite (6 suites, 22 tests)
 python3 tests/qa_full.py         # Standalone zero-dependency full static & architectural QA gate
 ```
 
@@ -24,11 +24,11 @@ python3 tests/qa_full.py         # Standalone zero-dependency full static & arch
   - `src/exams/mba-india/xat-2027/` — **XAT 2027 · XLRI BM** (default profile): 170-minute 3-order section switcher, interactive master timeline, Part 1/2 scoring & guessing rules, 60-second revision view, and readiness checklist.
   - `src/exams/mba-india/cat-99/` — **CAT 99+ Playbook**: 3-mode VARC pacing switcher (`Standard`, `Anti-Fatigue Split`, `Readable-Paper`), derived DILR/QA fixed clocks & recovery timelines, score scenarios, 7 native strategy disclosures, and dated exam logistics.
 - **Custom Mode (built into the app):** Create new 3-section exam packages (e.g., GMAT Focus, GRE, SNAP, PGDBA) or clone any built-in pack in one click, persist them in IndexedDB (`profile:<id>`), share via `exam-playbook-profile-v1` JSON export/import, or export a **Clean shareable template HTML** that keeps strategies and custom profiles while stripping personal notes, checklists, and error logs.
-- **Shared Exam-Day Tools:** Profile-scoped personal notes drawers with debounced autosave, profile-scoped Daily Error Log (CRUD + section filtering + open/reviewed status), Light/Dark theme, keyboard tab navigation (`Arrow`/`Home`/`End` and `1–4` on focused tabs), print-optimized all-tabs layout, and self-cloning portable HTML backup.
+- **Shared Exam-Day Tools:** Profile-scoped personal notes drawers with debounced autosave, profile-scoped Daily Error Log (CRUD + section filtering + open/reviewed status + draft preservation), Light/Dark theme, keyboard tab navigation (`Arrow`/`Home`/`End` and `1–4` on focused tabs), print-optimized all-tabs layout, and self-cloning portable HTML backup.
 
 ## Visual Browser QA (Optional)
 
-Playwright browser tests live under `tests/visual/` and cover the v3 multi-exam `dist/exam-playbook.html` build (XAT 2027 default + CAT 99+ switched + Profile Modal + v3 persistence/export) without adding Playwright to `package.json`:
+Playwright browser tests live under `tests/visual/` and cover the v3 multi-exam `dist/exam-playbook.html` build (XAT 2027 default, CAT 99+ switched, Profile Modal, Custom Mode, and v3 persistence/export) without adding Playwright to `package.json`:
 
 ```sh
 node tests/visual/visual-contract.cjs
@@ -42,5 +42,5 @@ node tests/visual/mobile-browser.cjs
 - [Architecture](docs/ARCHITECTURE.md) — build pipeline, module DAG, exam-family layout, QA invariants, and **"How to Add a New Exam Pack"** guide
 - [Data & Storage](docs/DATA_AND_STORAGE.md) — IndexedDB `exam_playbook_db`, strict Schema v3 record keyspace, emergency journal, portable backups & pre-release topology policy
 - [Visual QA](docs/VISUAL_QA.md) — Playwright coverage policy, responsive targets, pixel-regression comparisons & CI workflow
-- [Changelog](CHANGELOG.md) — release history
+- [Changelog](CHANGELOG.md) — current release and compacted milestone history
 - [Agent Rules](AGENTS.md) — CLEER philosophy, pass discipline, ownership lanes, and validation rules

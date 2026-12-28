@@ -5,9 +5,9 @@ import type { RegisterSuiteFn } from '../types.ts';
 import { must } from '../types.ts';
 
 export const registerSuite: RegisterSuiteFn = ({ test, assert, createSandbox }) => {
-  test('01a. Version & constant lock: APP_VERSION=1.0.11, SCHEMA_VERSION=3, DB=exam_playbook_db', () => {
+  test('01a. Version & constant lock: APP_VERSION=1.0.12, SCHEMA_VERSION=3, DB=exam_playbook_db', () => {
     const { PB } = createSandbox();
-    assert.equal(PB.APP_VERSION, '1.0.11');
+    assert.equal(PB.APP_VERSION, '1.0.12');
     assert.equal(PB.SCHEMA_VERSION, 3);
     assert.equal(PB.DB_NAME, 'exam_playbook_db');
     assert.equal(PB.DB_VERSION, 1);

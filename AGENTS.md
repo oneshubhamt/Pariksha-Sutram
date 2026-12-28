@@ -49,7 +49,7 @@ Execute these five steps in order on every pass:
 ## Versioning Rule (Mandatory)
 
 When code, UI, accessibility, storage, or tooling changes merit a release:
-- Bump `APP_VERSION` in `src/ts/01-constants.ts` and sync matching version strings across `package.json`, `README.md`, `docs/ARCHITECTURE.md`, `CHANGELOG.md`, `tests/qa_full.py`, and `tests/suites/01-strategy-profiles.ts` (`tests/qa_full.py` enforces version alignment).
+- Bump `APP_VERSION` in `src/ts/01-constants.ts` and sync matching version strings across `package.json`, `package-lock.json`, `README.md`, `docs/ARCHITECTURE.md`, `CHANGELOG.md`, `tests/qa_full.py`, and `tests/suites/01-strategy-profiles.ts` (`tests/qa_full.py` enforces version alignment).
 - Prepend a concise release entry to `CHANGELOG.md` and keep older patch history compacted into milestone summaries.
 
 ## Content, Strategy & UI Invariants

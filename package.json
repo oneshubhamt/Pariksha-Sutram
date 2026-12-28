@@ -1,6 +1,6 @@
 {
   "name": "exam-playbook",
-  "version": "1.0.11",
+  "version": "1.0.12",
   "private": true,
   "description": "Multi-exam local-first offline playbook — strict TypeScript single-file HTML workspace",
   "type": "module",

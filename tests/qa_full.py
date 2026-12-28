@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Exam Playbook v1.0.11 — Full Codebase & Architectural QA Suite (Zero Dependencies)
+Exam Playbook v1.0.12 — Full Codebase & Architectural QA Suite (Zero Dependencies)
 ---------------------------------------------------------------------------------
 Verifies the complete strict-TS modular architecture, exam-pack registry symmetry,
 ESM dependency DAG (0 Tarjan SCCs, 0 upward numeric edges), strict-TS static
@@ -166,14 +166,19 @@ def check_exam_packs_and_domain_invariants(html_text: str) -> tuple[list[str], i
     ver_m = re.search(r"export\s+const\s+APP_VERSION\s*=\s*'([^']+)'", const_txt)
     app_ver = ver_m.group(1) if ver_m else ""
     pkg = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+    lock = json.loads((ROOT / "package-lock.json").read_text(encoding="utf-8"))
     s01 = (TESTS_DIR / "suites" / "01-strategy-profiles.ts").read_text(encoding="utf-8")
     readme_txt = (ROOT / "README.md").read_text(encoding="utf-8")
+    arch_doc_txt = (ROOT / "docs" / "ARCHITECTURE.md").read_text(encoding="utf-8")
     changelog_txt = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     assert_domain(
-        "APP_VERSION aligned across 01-constants, package.json, README, CHANGELOG & suite 01",
+        "APP_VERSION aligned across 01-constants, package*.json, README, ARCHITECTURE, CHANGELOG & suite 01",
         bool(app_ver)
         and pkg.get("version") == app_ver
+        and lock.get("version") == app_ver
+        and (lock.get("packages") or {}).get("", {}).get("version") == app_ver
         and f"v{app_ver}" in readme_txt
+        and f"v{app_ver}" in arch_doc_txt
         and f"v{app_ver}" in changelog_txt
         and f"'{app_ver}'" in s01,
     )
@@ -368,6 +373,8 @@ def check_exam_packs_and_domain_invariants(html_text: str) -> tuple[list[str], i
         and "font-size:16px" in css_02
         and "font-variant-numeric:tabular-nums" in css_02
         and "#profile-modal button{min-height:44px}" in css_03
+        and "#btn-close-profile-modal,#btn-cancel-custom-form{flex-shrink:0;white-space:nowrap}" in css_03
+        and "#profile-modal > div:first-child > div,#custom-form-heading,.profile-card > div:first-child > div{min-width:0}" in css_03
         and 'id="btn-import-profile-json"' in html_text
         and "#toast{z-index:70}" in css_03
         and all(util in css_01 for util in (".hidden{display:none}", ".bg-varc{", ".bg-dilr{", ".bg-qa{", ".z-40{", ".z-50{")),
