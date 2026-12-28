@@ -49,6 +49,7 @@ export interface ErrorLogApi {
   readonly render: () => void;
   readonly bind: () => void;
   readonly hasUnsavedDraft: () => boolean;
+  readonly discardProfileState: (profileId: string) => void;
 }
 
 export interface CustomViewApi {
@@ -57,6 +58,7 @@ export interface CustomViewApi {
 
 export interface ProfileModalCallbacks {
   readonly onProfileChanged: () => void;
+  readonly onProfileDeleted?: (profileId: string) => void;
   readonly onShareCleanTemplate: () => Promise<void>;
   readonly showToast: (message: string) => void;
   readonly hasUnsavedErrorDraft?: () => boolean;

@@ -1,6 +1,6 @@
 # Architecture
 
-**Exam Playbook** (`v1.0.10`, `SCHEMA_VERSION = 3`) uses a strict TypeScript 7.1 ES module architecture split into an **exam-agnostic core engine** (`src/ts/`) and **extensible exam-family packs** (`src/exams/<family>/<pack>/`), compiled by [`build.py`](../build.py) and `esbuild` into a single 100% offline HTML file (`dist/exam-playbook.html`).
+**Exam Playbook** (`v1.0.11`, `SCHEMA_VERSION = 3`) uses a strict TypeScript 7.1 ES module architecture split into an **exam-agnostic core engine** (`src/ts/`) and **extensible exam-family packs** (`src/exams/<family>/<pack>/`), compiled by [`build.py`](../build.py) and `esbuild` into a single 100% offline HTML file (`dist/exam-playbook.html`).
 
 ---
 
@@ -122,7 +122,7 @@ Stable HTML region markers across [`src/index.template.html`](../src/index.templ
 | `region:strategy-detail-*` / `data-strategy-detail` | Native expandable reading disclosures (local view state, not persisted) |
 | `#cat-app` | Bundled classic IIFE application script (`src/ts/15-bootstrap.ts`) |
 
-- **Header (`#playbook-header`):** Brand badge (`#brand-badge`), exam title/subtitle, Exam Profile selector pill (`#btn-exam-profile`), 60s Quick Revision toggle (`#btn-quick-revision`), Save Backup HTML (`#btn-export-html`), Print (`#btn-print`), Dark mode toggle (`#btn-theme`, stable `aria-label="Dark mode"`), 4-tab navigation strip (`#tab-overview`, `#tab-varc`, `#tab-dilr`, `#tab-qa`), and conditional `#toolbar-storage` warning bar.
+- **Header (`#playbook-header`):** Brand badge (`#brand-badge`), exam title/subtitle, Exam Profile selector pill (`#btn-exam-profile`), 60s Quick Revision toggle (`#btn-quick-revision`), Download HTML / Save (`#btn-export-html`), Print (`#btn-print`), Dark mode toggle (`#btn-theme`, stable `aria-label="Dark mode"`), 4-tab navigation strip (`#tab-overview`, `#tab-varc`, `#tab-dilr`, `#tab-qa`), and conditional `#toolbar-storage` warning bar.
 - **4 Tab Panels (`#panel-overview`, `#panel-varc`, `#panel-dilr`, `#panel-qa`):** Each panel hosts one `[data-profile-view="<packId>"]` wrapper per registered built-in exam pack plus `[data-profile-view="custom"]`, followed by shared profile-scoped tools (`#shared-overview-tools` containing `#error-log-form` and notes drawers across all 4 tabs).
 - **Profile Modal (`#profile-modal-backdrop` / `#profile-modal`):** Lists every registered built-in pack from `EXAM_CATALOG` alongside user Custom Profiles, provides Switch / Clone / Edit / Delete actions, **Share clean template HTML**, JSON profile export/import (`exam-playbook-profile-v1`), and the collapsible `#custom-profile-form`.
 

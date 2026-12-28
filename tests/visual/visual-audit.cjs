@@ -64,9 +64,11 @@ async function audit(page,{pinned=false,contrast=true}={}){
   for(const e of [...document.querySelectorAll('main [data-plan],main [data-xat-plan]')].filter(visible)){
    if(!e.textContent.trim()||/^(undefined|null|NaN)$/.test(e.textContent.trim()))issue('error','empty-plan-binding',e,{key:e.dataset.plan||e.dataset.xatPlan});
   }
-  const selector='main .print-card,main [data-cell-value],main [data-strategy-body],main [data-selection-steps]>li,main [data-decision-grid]>div,main p,main li,main h2,main h3,main h4,main dd,main textarea,main input:not([type=checkbox]),main select,main button,main summary,main [data-mobile-clock]>* ,main [data-recovery-clock]>*';
+  const modalBackdrop=document.querySelector('#profile-modal-backdrop');
+  const modalOpen=Boolean(modalBackdrop&&visible(modalBackdrop));
+  const selector='main .print-card,main [data-cell-value],main [data-strategy-body],main [data-selection-steps]>li,main [data-decision-grid]>div,main p,main li,main h2,main h3,main h4,main dd,main textarea,main input:not([type=checkbox]),main select,main button,main summary,main [data-mobile-clock]>* ,main [data-recovery-clock]>*'+(modalOpen?',#profile-modal,#profile-modal .profile-card,#profile-modal h2,#profile-modal h3,#profile-modal p,#profile-modal button,#profile-modal input:not([type=checkbox]):not([type=hidden]),#profile-modal textarea,#profile-modal select':'');
   const elements=[...new Set(document.querySelectorAll(selector))].filter(visible);
-  const secondaryControlSel='summary,.varc-order-btn,.xat-order-btn,#cat-btn-close-revision,#xat-btn-close-revision,#custom-btn-close-revision,#cat-btn-reset-checklist,#xat-btn-reset-checklist,#custom-btn-reset-checklist,#error-log-form button,#error-log-list button';
+  const secondaryControlSel='summary,.varc-order-btn,.xat-order-btn,#cat-btn-close-revision,#xat-btn-close-revision,#custom-btn-close-revision,#cat-btn-reset-checklist,#xat-btn-reset-checklist,#custom-btn-reset-checklist,#error-log-form button,#error-log-list button,#profile-modal button';
   for(const e of elements){
    const r=rect(e),style=getComputedStyle(e),clock=e.parentElement?.hasAttribute('data-mobile-clock'),recovery=e.parentElement?.hasAttribute('data-recovery-clock');
    if(r.width<=0||r.height<=0){issue('error','zero-size',e,{});continue;}
@@ -81,7 +83,7 @@ async function audit(page,{pinned=false,contrast=true}={}){
    }
    if(!native&&e.clientHeight>0&&e.scrollHeight>e.clientHeight+3&&(clock||recovery||/hidden|clip/.test(style.overflowY)))issue(narrowClock?'warning':'error','vertical-clipping',e,{client:e.clientHeight,scroll:e.scrollHeight});
    if(mobile&&clock&&r.height<43.5)issue('error','mobile-clock-height',e,{height:r.height});
-   if(mobile&&e.matches('main textarea,main input:not([type=checkbox]),main select')&&parseFloat(style.fontSize)<15.9)issue('warning','small-mobile-field-font',e,{fontSize:style.fontSize});
+   if(mobile&&e.matches('main textarea,main input:not([type=checkbox]),main select,#profile-modal textarea,#profile-modal input:not([type=checkbox]):not([type=hidden]),#profile-modal select')&&parseFloat(style.fontSize)<15.9)issue('warning','small-mobile-field-font',e,{fontSize:style.fontSize});
    if(e.matches(secondaryControlSel)&&r.height<43.5)issue('warning','small-secondary-control',e,{height:r.height,width:r.width});
   }
   // Simple contrast estimate from computed solid backgrounds. Gradients, images,

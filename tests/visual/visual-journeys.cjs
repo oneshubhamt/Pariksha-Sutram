@@ -78,13 +78,29 @@ async function runJourney(api){
   await note(page,'varc','1234');await page.locator('textarea[data-note-key="varc"]').press('4');assert(await page.locator('#panel-varc').isVisible());
   await top(page);await page.locator('#btn-quick-revision').click();assert(await page.locator('#xat-quick-revision-title').evaluate(e=>document.activeElement===e));
   await page.locator('#xat-btn-close-revision').click();assert(await page.locator('#btn-quick-revision').evaluate(e=>document.activeElement===e));
-  // Verify Profile Modal inert background, focus wrap & Escape focus restoration
+  // Verify Profile Modal inert background (header/main/footer), Tab/Shift+Tab wrap & Escape draft guard
   await page.locator('#btn-exam-profile').click();
   assert(await page.locator('#profile-modal-backdrop').isVisible());
+  assert.equal(await page.locator('#playbook-header').evaluate(e=>e.inert),true);
   assert.equal(await page.locator('#playbook-main').evaluate(e=>e.inert),true);
+  assert.equal(await page.locator('footer').evaluate(e=>e.inert),true);
+  assert(await page.locator('#btn-close-profile-modal').evaluate(e=>document.activeElement===e));
+  await page.keyboard.press('Shift+Tab');
+  assert(await page.locator('#btn-import-profile-json').evaluate(e=>document.activeElement===e));
+  await page.keyboard.press('Tab');
+  assert(await page.locator('#btn-close-profile-modal').evaluate(e=>document.activeElement===e));
+  await page.locator('#btn-new-custom-profile').click();
+  await page.locator('#custom-profile-form [name=name]').fill('Unsaved Keyboard Draft');
+  page.once('dialog',d=>d.dismiss());
+  await page.keyboard.press('Escape');
+  assert(await page.locator('#profile-modal-backdrop').isVisible(),'Dismissed Escape keeps modal open');
+  assert(await page.locator('#custom-profile-form').isVisible(),'Dismissed Escape keeps unsaved draft');
+  page.once('dialog',d=>d.accept());
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#profile-modal-backdrop').isVisible(),false);
+  assert.equal(await page.locator('#playbook-header').evaluate(e=>e.inert),false);
   assert.equal(await page.locator('#playbook-main').evaluate(e=>e.inert),false);
+  assert.equal(await page.locator('footer').evaluate(e=>e.inert),false);
   assert(await page.locator('#btn-exam-profile').evaluate(e=>document.activeElement===e));
   await section(page,'qa');await allDetails(page,'qa','xat');
   for(const v of [{width:320,height:568},{width:844,height:390},{width:1280,height:800}]){
@@ -169,11 +185,13 @@ async function runJourney(api){
  await other.close();
  await measure('after-reload');await snap('after-reload');
  await disclosure(page.locator('details:has(> #error-log-title)'),true);
+ await add(page,'QA','Synthetic CAT QA error');
+ assert.equal(await page.locator('#error-log-list article').count(),1);
  await page.locator('[name=cause]').fill('Unsaved synthetic draft');
  await top(page);page.once('dialog',d=>d.dismiss());await page.locator('#btn-export-html').click();
  assert.equal(await page.locator('#export-fallback').isVisible(),false);
  await page.locator('[name=cause]').fill('');
- await exportAndReopen({...values,'note:cat:varc':'Newer synthetic note from tab B','pref:activeProfile':'cat','pref:theme':'dark','pref:varcOrder':'split','check:xat:xat-logistics':true,'check:cat:chk-logistics':true},2,'cat');
+ await exportAndReopen({...values,'note:cat:varc':'Newer synthetic note from tab B','pref:activeProfile':'cat','pref:theme':'dark','pref:varcOrder':'split','check:xat:xat-logistics':true,'check:cat:chk-logistics':true},3,'cat');
  action('Multi-exam CRUD, validation, filters, confirmations, checklist reset, all notes, reload, cross-tab and v3 export');
 }
 module.exports={runJourney};

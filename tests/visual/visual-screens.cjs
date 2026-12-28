@@ -32,9 +32,13 @@ async function visual(api){
  if(desc.depth==='deep')await snap('xat-quick',true);
  await page.locator('#xat-btn-close-revision').click();
  assert(await page.locator('#shared-overview-tools').isVisible());
+ await allDetails(page,'overview','xat');await top(page);await measure('xat-overview-expanded',{contrast:true});
+ if(desc.depth==='deep')await snap('xat-overview-expanded',true);
+ for(const shared of await page.locator('#shared-overview-tools [data-overview-detail]').all())await disclosure(shared,false);
  for(const tab of ['varc','dilr','qa']){
   await section(page,tab);
-  await allDetails(page,tab,'xat');await top(page);await measure('xat-'+tab+'-expanded',{contrast:false});
+  await allDetails(page,tab,'xat');await top(page);await measure('xat-'+tab+'-expanded',{contrast:true});
+  if(desc.depth==='deep')await snap('xat-'+tab+'-expanded',true);
  }
 
  // 2. Switch to CAT 99+ pack and run full CAT visual parity matrix
@@ -93,7 +97,28 @@ async function visual(api){
   await bring(page,page.locator(target));await measure(tab+'-scrolled',{pinned:true,contrast:false});
   if(desc.depth==='deep')await snap(tab+'-scrolled');
  }
- action('XAT (3 modes, 4 tabs, 4 disclosures) + CAT (3 modes, 4 tabs, 7 disclosures, 3 timeline accents)');
+ // 3. Profile Modal & Custom Mode layout + contrast audit
+ await section(page,'overview');await top(page);
+ await page.locator('#btn-exam-profile').click();
+ await page.locator('#profile-modal-backdrop').waitFor({state:'visible'});
+ await measure('profile-modal',{contrast:true});
+ if(desc.depth==='deep')await snap('profile-modal');
+ const xatCard=page.locator('#profile-list .profile-card',{hasText:'XAT 2027'}).first();
+ await xatCard.getByRole('button',{name:'Clone',exact:true}).click();
+ await page.locator('#custom-profile-form').waitFor({state:'visible'});
+ await measure('profile-modal-form',{contrast:false});
+ await page.locator('#custom-profile-form button[type="submit"]').click();
+ await page.locator('#profile-modal-backdrop').waitFor({state:'hidden'});
+ assert(await page.locator('#panel-overview [data-profile-view="custom"]').isVisible());
+ await page.locator('#custom-clocks-wrap button.custom-bar-seg').first().click();
+ assert((await page.locator('#custom-timeline-readout').textContent()).trim().length>10);
+ await measure('custom-overview',{contrast:true});
+ if(desc.depth==='deep')await snap('custom-overview');
+ await section(page,'varc');
+ await page.locator('#custom-sec-0 button.custom-bar-seg').first().click();
+ assert((await page.locator('#custom-sec-0 [role="status"]').textContent()).trim().length>10);
+ await measure('custom-sec-0',{contrast:true});
+ action('XAT (3 modes, 4 tabs, disclosures/glossary) + CAT (3 modes, 4 tabs, 7 disclosures, 3 timeline accents) + Profile Modal & Custom Mode');
 }
 async function boundary(api){
  const {page,section,switchProfile,xatMode,mode,allDetails,measure,action}=api;

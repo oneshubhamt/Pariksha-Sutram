@@ -1,6 +1,6 @@
 # Exam Playbook
 
-**Exam Playbook** (`v1.0.10`, `SCHEMA_VERSION = 3`) is a local-first, extensible multi-exam strategy and exam-day execution workspace compiled into a **single 100% offline HTML file** (`dist/exam-playbook.html`). Strict TypeScript 7.1 ES modules (`src/ts/`, `src/exams/`) and modular CSS (`src/css/`) are bundled via `esbuild` and stitched by Python 3 stdlib (`build.py`) with strictly zero runtime dependencies and no PWA/Service Worker footprint.
+**Exam Playbook** (`v1.0.11`, `SCHEMA_VERSION = 3`) is a local-first, extensible multi-exam strategy and exam-day execution workspace compiled into a **single 100% offline HTML file** (`dist/exam-playbook.html`). Strict TypeScript 7.1 ES modules (`src/ts/`, `src/exams/`) and modular CSS (`src/css/`) are bundled via `esbuild` and stitched by Python 3 stdlib (`build.py`) with strictly zero runtime dependencies and no PWA/Service Worker footprint.
 
 ## Quick Start & Build
 

@@ -190,4 +190,18 @@ export const registerSuite: RegisterSuiteFn = ({ test, assert, createSandbox }) 
     assert.equal(sbReload.getEl('xat-checklist-progress').textContent, '0 / 6 Ready');
     assert.equal(sbReload.getEl('toast').textContent, 'XAT checklist cleared');
   });
+
+  test('04d. Runtime DOMContentLoaded listener boots the application automatically', async () => {
+    const sb = createSandbox();
+    assert.equal(sb.document.documentElement.dataset.appVersion, undefined);
+    assert.equal(sb.getEl('xat-master-bar').children.length, 0);
+
+    sb.document.dispatchEvent('DOMContentLoaded');
+    await sb.flushTimers();
+
+    assert.equal(sb.document.documentElement.dataset.appVersion, sb.PB.APP_VERSION);
+    assert.equal(sb.document.body.inert, false);
+    assert.equal(sb.getEl('brand-badge').textContent, 'XLRI');
+    assert.equal(sb.getEl('xat-master-bar').children.length, 4);
+  });
 };

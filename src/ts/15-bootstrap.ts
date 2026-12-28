@@ -42,6 +42,7 @@ export function createApp(): AppApi {
       shell.activateTab('overview');
       refreshAll();
     },
+    onProfileDeleted: errors.discardProfileState,
     onShareCleanTemplate: exporter.exportCleanTemplate,
     showToast: feedback.showToast,
     hasUnsavedErrorDraft: errors.hasUnsavedDraft

@@ -83,7 +83,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DATA_AND_STORAGE.md](doc
 ```sh
 npm run typecheck          # Strict tsc --noEmit (tsconfig.json + tsconfig.tests.json)
 python3 build.py --check   # Build dist/exam-playbook.html + offline CSS + tsc + tests/qa_full.py + behavioral.ts
-node tests/behavioral.ts   # Standalone Node 24+ typed VM behavioral suite (6 suites, 19 tests)
+node tests/behavioral.ts   # Standalone Node 24+ typed VM behavioral suite (6 suites, 22 tests)
 python3 tests/qa_full.py   # Standalone full static & architectural QA gate
 ```
 

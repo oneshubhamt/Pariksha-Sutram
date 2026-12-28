@@ -37,22 +37,30 @@ export const registerSuite: RegisterSuiteFn = ({ test, assert, createSandbox }) 
     filter.value = 'GK';
     filter.dispatchEvent({ type: 'change', bubbles: true });
     assert.ok(sb.getEl('error-log-list').textContent.includes('No error-log entries'));
-    filter.value = 'all';
+    filter.value = 'DM';
     filter.dispatchEvent({ type: 'change', bubbles: true });
+    assert.equal(sb.qsa('#error-log-list article').length, 1);
 
     must(sb.qsa('#error-log-list button').find((b) => b.textContent === 'Edit')).click();
     assert.equal(sb.getEl('error-log-submit').textContent, 'Save edit');
     assert.equal(sb.getEl('error-log-cancel').hidden, false);
     setField('correction', 'Apply 5-tier stack strictly');
     form.dispatchEvent({ type: 'submit', bubbles: true });
+    assert.equal(filter.value, 'DM', 'Submitting an error edit must preserve active filter');
     assert.ok(sb.getEl('error-log-list').textContent.includes('Apply 5-tier stack strictly'));
 
     must(sb.qsa('#error-log-list button').find((b) => b.textContent === 'Mark reviewed')).click();
     assert.equal(sb.getEl('error-log-count').textContent, '1 entries · 0 open');
+    assert.equal(filter.value, 'DM', 'Marking reviewed must preserve active filter');
+
+    must(sb.qsa('#error-log-list button').find((b) => b.textContent === 'Reopen')).click();
+    assert.equal(sb.getEl('error-log-count').textContent, '1 entries · 1 open');
+    assert.ok(sb.getEl('error-log-list').textContent.includes('Open'));
+    assert.equal(filter.value, 'DM', 'Reopening an error must preserve active filter');
 
     sb.window.confirmResult = false;
     must(sb.qsa('#error-log-list button').find((b) => b.textContent === 'Delete')).click();
-    assert.equal(sb.getEl('error-log-count').textContent, '1 entries · 0 open');
+    assert.equal(sb.getEl('error-log-count').textContent, '1 entries · 1 open');
 
     sb.window.confirmResult = true;
     must(sb.qsa('#error-log-list button').find((b) => b.textContent === 'Delete')).click();
@@ -269,5 +277,122 @@ export const registerSuite: RegisterSuiteFn = ({ test, assert, createSandbox }) 
     assert.equal(filter.value, 'DM');
     assert.equal(must(errForm.elements.namedItem('cause')).value, 'XAT unsaved cause');
     assert.equal(must(errForm.elements.namedItem('correction')).value, 'XAT unsaved fix');
+  });
+
+  test('05d. Custom profile edge hardening: select preservation, renamed-section edit, modal form-switch guard & safe delete', async () => {
+    const sb = createSandbox();
+    await sb.PB.createApp().start();
+    await sb.flushTimers();
+
+    // Create and activate a custom profile
+    sb.getEl('btn-exam-profile').click();
+    sb.getEl('btn-new-custom-profile').click();
+    const cform = sb.getEl('custom-profile-form');
+    const setC = (name: string, val: string): void => {
+      must(cform.elements.namedItem(name), `Missing custom form field: ${name}`).value = val;
+    };
+    setC('name', 'SNAP 2026');
+    setC('badge', 'SNAP');
+    setC('subtitle', '60 MIN · 3 SECTIONS');
+    setC('goal', '99.5+ Percentile');
+    setC('scoringRule', '+1 / -0.25');
+    setC('priorityRule', 'Speed + accuracy');
+    setC('s0_short', 'ENG');
+    setC('s0_title', 'General English');
+    setC('s0_target', '15 Qs · 10m');
+    setC('s0_phases', '0-10 Eng');
+    setC('s1_short', 'LR');
+    setC('s1_title', 'Logical Reasoning');
+    setC('s1_target', '25 Qs · 25m');
+    setC('s1_phases', '0-25 LR');
+    setC('s2_short', 'QA');
+    setC('s2_title', 'Quantitative');
+    setC('s2_target', '20 Qs · 25m');
+    setC('s2_phases', '0-25 QA');
+    cform.dispatchEvent({ type: 'submit', bubbles: true });
+    await sb.flushTimers();
+
+    const errForm = sb.getEl('error-log-form');
+    const setE = (name: string, val: string): void => {
+      must(errForm.elements.namedItem(name), `Missing error form field: ${name}`).value = val;
+    };
+
+    // Save an error under ENG before renaming ENG -> VERB
+    setE('section', 'ENG');
+    setE('category', 'Verification');
+    setE('cause', 'Missed idiom nuance');
+    setE('correction', 'Eliminate literal distractors');
+    errForm.dispatchEvent({ type: 'submit', bubbles: true });
+    assert.equal(sb.getEl('error-log-count').textContent, '1 entries · 1 open');
+
+    // Fix #1a: Editing active custom profile preserves current error-log <select> selections
+    setE('section', 'LR');
+    setE('category', 'Verification');
+    setE('cause', 'Draft LR cause');
+    sb.getEl('btn-edit-active-custom').click();
+    setC('badge', 'SNP2');
+    setC('s0_short', 'VERB');
+    cform.dispatchEvent({ type: 'submit', bubbles: true });
+    await sb.flushTimers();
+    assert.equal(must(errForm.elements.namedItem('section')).value, 'LR', 'Same-profile edit must preserve selected section');
+    assert.equal(must(errForm.elements.namedItem('category')).value, 'Verification', 'Same-profile edit must preserve selected category');
+
+    // Fix #1b: Editing an older error whose section ('ENG') was renamed still loads & saves cleanly
+    must(sb.qsa('#error-log-list button').find((b) => b.textContent === 'Edit')).click();
+    const secSelect = must(errForm.elements.namedItem('section'));
+    assert.equal(secSelect.value, 'ENG', 'Renamed section must stay selectable when editing legacy entry');
+    const secOptLabels = sb.qsa('#error-log-form select[name="section"] option').map((o) => o.textContent);
+    assert.ok(secOptLabels.includes('ENG (renamed)'), 'Temporary renamed option must be surfaced cleanly');
+    setE('correction', 'Check collocation first');
+    errForm.dispatchEvent({ type: 'submit', bubbles: true });
+    assert.equal(sb.getEl('toast').textContent, 'Error saved to SNP2');
+    assert.ok(sb.getEl('error-log-list').textContent.includes('Check collocation first'));
+    const cleanedLabels = sb.qsa('#error-log-form select[name="section"] option').map((o) => o.textContent);
+    assert.equal(cleanedLabels.includes('ENG (renamed)'), false, 'Resetting error form must clear temporary renamed option');
+
+    // Fix #3: Opening +New, Clone, or Edit inside modal guards unsaved custom profile drafts
+    sb.getEl('btn-exam-profile').click();
+    const snapCard = must(sb.qsa('#profile-list .profile-card').find((c) => c.textContent.includes('SNAP 2026')));
+    must(snapCard.querySelectorAll('button').find((b) => b.textContent === 'Edit')).click();
+    setC('name', 'SNAP 2026 Unsaved Rename');
+    sb.window.confirmCalls.length = 0;
+    sb.window.confirmResult = false;
+    sb.getEl('btn-new-custom-profile').click();
+    assert.equal(sb.window.confirmCalls.length, 1);
+    assert.equal(must(cform.elements.namedItem('name')).value, 'SNAP 2026 Unsaved Rename');
+    const xatCard = must(sb.qsa('#profile-list .profile-card').find((c) => c.textContent.includes('XAT 2027')));
+    must(xatCard.querySelectorAll('button').find((b) => b.textContent === 'Clone')).click();
+    assert.equal(sb.window.confirmCalls.length, 2);
+    assert.equal(must(cform.elements.namedItem('name')).value, 'SNAP 2026 Unsaved Rename');
+
+    // Fix #2a-c: Deleting active custom profile that is also open in #custom-profile-form
+    setE('cause', 'Unsaved SNAP error draft');
+    sb.window.confirmCalls.length = 0;
+    sb.window.confirmResult = false;
+    const delBtnBefore = must(snapCard.querySelectorAll('button').find((b) => b.textContent === 'Delete'));
+    delBtnBefore.focus();
+    delBtnBefore.click();
+    assert.equal(sb.window.confirmCalls.length, 1, 'Delete must show a single consolidated confirmation');
+    assert.ok(sb.window.confirmCalls[0]?.includes('unsaved error-log draft'), 'Confirm must mention discarded error draft');
+    assert.ok(sb.window.confirmCalls[0]?.includes('unsaved edits'), 'Confirm must mention discarded form edits');
+    assert.equal(sb.window.confirmCalls[0]?.includes('when you return'), false, 'Delete must not show misleading switch-return copy');
+    assert.equal(cform.hidden, false, 'Cancelled delete keeps form open');
+
+    sb.window.confirmCalls.length = 0;
+    sb.window.confirmResult = true;
+    delBtnBefore.click();
+    await sb.flushTimers();
+    assert.equal(sb.window.confirmCalls.length, 1);
+    assert.equal(cform.hidden, true, 'Deleting the edited profile must close #custom-profile-form');
+    assert.equal(must(cform.elements.namedItem('id')).value, '', 'Deleting the edited profile must clear hidden form id');
+    assert.equal(sb.getEl('brand-badge').textContent, 'XLRI');
+    assert.equal(must(errForm.elements.namedItem('cause')).value, '', 'Active error-log draft from deleted profile must be discarded');
+    const modalButtons = sb.qsa('#profile-modal button');
+    assert.ok(
+      sb.document.activeElement !== null &&
+        sb.document.activeElement !== delBtnBefore &&
+        modalButtons.includes(sb.document.activeElement),
+      'Focus must move to a live button inside #profile-modal after Delete destroys the card'
+    );
   });
 };

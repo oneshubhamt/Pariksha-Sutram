@@ -515,6 +515,9 @@ class MockElement extends MockNode implements MockElementLike {
   }
 
   replaceChildren(...nodes: Array<MockNodeLike | string>): void {
+    for (const child of this.childNodes) {
+      child.parentElement = null;
+    }
     this.childNodes.length = 0;
     this._text = '';
     this.append(...nodes);
@@ -673,19 +676,30 @@ class MockInputElement extends MockElement {
   constructor(env: DomEnvironmentCallbacks) { super('input', env); }
 }
 class MockSelectElement extends MockElement {
+  private _unmatched = false;
   constructor(env: DomEnvironmentCallbacks) { super('select', env); }
   override get value(): string {
+    if (this._unmatched) return '';
     if (this._value) return this._value;
     const firstOpt = this.querySelector('option');
     return firstOpt ? firstOpt.value : '';
   }
-  override set value(v: string) { this._value = String(v); }
+  override set value(v: string) {
+    const next = String(v);
+    const opts = this.querySelectorAll('option');
+    if (opts.length > 0 && !opts.some((o) => o.value === next)) {
+      this._value = '';
+      this._unmatched = true;
+    } else {
+      this._value = next;
+      this._unmatched = false;
+    }
+  }
   override replaceChildren(...nodes: Array<MockNodeLike | string>): void {
     super.replaceChildren(...nodes);
-    const opts = this.querySelectorAll('option');
-    if (opts.length > 0 && !opts.some((o) => o.value === this._value)) {
-      this._value = opts[0]?.value ?? '';
-    }
+    const firstOpt = this.querySelector('option');
+    this._value = firstOpt ? firstOpt.value : '';
+    this._unmatched = false;
   }
 }
 class MockTextAreaElement extends MockElement {

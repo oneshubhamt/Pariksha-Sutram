@@ -5,9 +5,9 @@ import type { RegisterSuiteFn } from '../types.ts';
 import { must } from '../types.ts';
 
 export const registerSuite: RegisterSuiteFn = ({ test, assert, createSandbox }) => {
-  test('01a. Version & constant lock: APP_VERSION=1.0.10, SCHEMA_VERSION=3, DB=exam_playbook_db', () => {
+  test('01a. Version & constant lock: APP_VERSION=1.0.11, SCHEMA_VERSION=3, DB=exam_playbook_db', () => {
     const { PB } = createSandbox();
-    assert.equal(PB.APP_VERSION, '1.0.10');
+    assert.equal(PB.APP_VERSION, '1.0.11');
     assert.equal(PB.SCHEMA_VERSION, 3);
     assert.equal(PB.DB_NAME, 'exam_playbook_db');
     assert.equal(PB.DB_VERSION, 1);
@@ -44,17 +44,54 @@ export const registerSuite: RegisterSuiteFn = ({ test, assert, createSandbox }) 
     assert.equal(Object.isFrozen(PB.CAT_ORDERS), true);
     assert.equal(Object.isFrozen(PB.CAT_FIXED_BARS), true);
 
+    const expectedFixedBars: Readonly<Record<'dilr' | 'qa' | 'first' | 'second', readonly { readonly start: number; readonly end: number; readonly label: string }[]>> = {
+      dilr: [
+        { start: 0, end: 4, label: 'Scan' },
+        { start: 4, end: 18, label: 'Set 1' },
+        { start: 18, end: 32, label: 'Set 2' },
+        { start: 32, end: 40, label: 'Optional + audit' }
+      ],
+      qa: [
+        { start: 0, end: 22, label: 'Round 1 · Sitters' },
+        { start: 22, end: 36, label: 'Round 2 · Mediums' },
+        { start: 36, end: 40, label: 'Cleanup' }
+      ],
+      first: [
+        { start: 0, end: 4, label: 'Scan' },
+        { start: 4, end: 11, label: 'Stalled first' },
+        { start: 11, end: 25, label: 'Next set' },
+        { start: 25, end: 39, label: 'Another set' },
+        { start: 39, end: 40, label: 'Audit' }
+      ],
+      second: [
+        { start: 0, end: 4, label: 'Scan' },
+        { start: 4, end: 18, label: 'Verified first' },
+        { start: 18, end: 25, label: 'Stalled second' },
+        { start: 25, end: 39, label: 'Next set' },
+        { start: 39, end: 40, label: 'Audit' }
+      ]
+    };
     for (const sectionKey of ['dilr', 'qa', 'first', 'second'] as const) {
       const bar = PB.CAT_FIXED_BARS[sectionKey];
+      const expectedBar = expectedFixedBars[sectionKey];
       assert.equal(Object.isFrozen(bar), true, `CAT_FIXED_BARS.${sectionKey} must be frozen`);
+      assert.equal(bar.length, expectedBar.length, `CAT_FIXED_BARS.${sectionKey} length mismatch`);
       let cursor = 0;
-      for (const seg of bar) {
+      let widthSum = 0;
+      for (let i = 0; i < bar.length; i += 1) {
+        const seg = must(bar[i], `CAT_FIXED_BARS.${sectionKey}[${i}] missing`);
+        const exp = must(expectedBar[i], `expectedFixedBars.${sectionKey}[${i}] missing`);
         assert.equal(Object.isFrozen(seg), true, `CAT_FIXED_BARS.${sectionKey} segment must be frozen`);
         assert.equal(seg.start, cursor, `CAT_FIXED_BARS.${sectionKey}: gap/overlap before ${seg.label}`);
+        assert.equal(seg.start, exp.start);
+        assert.equal(seg.end, exp.end);
+        assert.equal(seg.label, exp.label);
         assert.ok(seg.end > seg.start, `CAT_FIXED_BARS.${sectionKey}: zero-width segment ${seg.label}`);
+        widthSum += (seg.end - seg.start) * 2.5;
         cursor = seg.end;
       }
       assert.equal(cursor, 40, `CAT_FIXED_BARS.${sectionKey}: must span 0–40m contiguously`);
+      assert.equal(widthSum, 100, `CAT_FIXED_BARS.${sectionKey}: derived widths must total 100%`);
     }
 
     const expectedCounts: Readonly<Record<string, number>> = { standard: 4, split: 5, readable: 4 };
@@ -68,6 +105,7 @@ export const registerSuite: RegisterSuiteFn = ({ test, assert, createSandbox }) 
       assert.equal(totalWidth, 100, `CAT ${mode}: segment widths must total 100%`);
       let cursor = 0;
       for (const seg of order.segments) {
+        assert.equal(Object.isFrozen(seg), true, `CAT ${mode}: segment must be frozen`);
         assert.ok(seg.label.length > 0 && seg.caption.length > 0 && seg.detail.length > 0);
         const match = /^(\d+)–(\d+)m$/.exec(seg.time);
         assert.ok(match, `CAT ${mode}: malformed segment time ${seg.time}`);
@@ -97,10 +135,14 @@ export const registerSuite: RegisterSuiteFn = ({ test, assert, createSandbox }) 
     const stdScen = PB.catScenarioValues('standard');
     const rdScen = PB.catScenarioValues('readable');
     assert.equal(stdScen.length, 3);
+    assert.equal(stdScen[0]?.total, 78);
     assert.equal(stdScen[1]?.varc, 38);
     assert.equal(stdScen[1]?.total, 101);
+    assert.equal(stdScen[2]?.total, 122);
+    assert.equal(rdScen[0]?.total, 78);
     assert.equal(rdScen[1]?.varc, 41);
     assert.equal(rdScen[1]?.total, 104);
+    assert.equal(rdScen[2]?.total, 122);
   });
 
   test('01d. Exam catalog registry, profile resolution, clone seeds & phase parser', () => {

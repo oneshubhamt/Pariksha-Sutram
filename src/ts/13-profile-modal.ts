@@ -11,6 +11,7 @@ import {
   el,
   getFormField,
   queryAllAs,
+  queryOneAs,
   readFormString,
   setFormFieldValue
 } from './02b-dom';
@@ -54,6 +55,7 @@ export function createProfileModal(
   storage: PersistenceApi,
   {
     onProfileChanged,
+    onProfileDeleted,
     onShareCleanTemplate,
     showToast,
     hasUnsavedErrorDraft
@@ -96,8 +98,26 @@ export function createProfileModal(
     return values.join('\u0000');
   }
 
+  function readFormId(): string {
+    const field = getFormField(form, 'id');
+    return field ? field.value.trim() : '';
+  }
+
   function hasUnsavedCustomDraft(): boolean {
     return !form.hidden && snapshotCustomForm() !== formBaseline;
+  }
+
+  function confirmDiscardCustomDraft(
+    message = 'Discard unsaved custom profile changes?'
+  ): boolean {
+    return !hasUnsavedCustomDraft() || window.confirm(message);
+  }
+
+  function clearCustomForm(): void {
+    form.hidden = true;
+    setFormFieldValue(form, 'id', '');
+    formBaseline = '';
+    formTriggerEl = null;
   }
 
   function confirmErrorDraftSwitch(): boolean {
@@ -134,6 +154,7 @@ export function createProfileModal(
     isClone: boolean,
     trigger: HTMLElement | null = null
   ): void {
+    if (!confirmDiscardCustomDraft()) return;
     const state = storage.view();
     const existing = seedId ? state.customProfiles[seedId] : undefined;
     const data: CustomProfile = isClone
@@ -172,33 +193,21 @@ export function createProfileModal(
   }
 
   function cancelCustomForm(): void {
-    if (
-      hasUnsavedCustomDraft() &&
-      !window.confirm('Discard unsaved custom profile changes?')
-    ) {
-      return;
-    }
-    form.hidden = true;
-    formBaseline = '';
-    const nextFocus = isVisibleInTree(formTriggerEl, modalEl)
-      ? formTriggerEl
+    if (!confirmDiscardCustomDraft()) return;
+    const trigger = formTriggerEl;
+    clearCustomForm();
+    const nextFocus = isVisibleInTree(trigger, modalEl)
+      ? trigger
       : byIdOrNull('btn-new-custom-profile') ?? byIdOrNull('btn-close-profile-modal');
-    formTriggerEl = null;
     nextFocus?.focus();
   }
 
   function requestClose(force = false): boolean {
-    if (
-      !force &&
-      hasUnsavedCustomDraft() &&
-      !window.confirm('Discard unsaved custom profile changes?')
-    ) {
+    if (!force && !confirmDiscardCustomDraft()) {
       return false;
     }
     backdrop.hidden = true;
-    form.hidden = true;
-    formBaseline = '';
-    formTriggerEl = null;
+    clearCustomForm();
     setBackgroundInert(false);
     byIdOrNull('btn-exam-profile')?.setAttribute('aria-expanded', 'false');
     const restoreTarget = isVisibleInTree(openerEl) ? openerEl : byIdOrNull('btn-exam-profile');
@@ -233,7 +242,9 @@ export function createProfileModal(
       }))
     ];
 
-    for (const p of allProfiles) {
+    for (let cardIndex = 0; cardIndex < allProfiles.length; cardIndex++) {
+      const p = allProfiles[cardIndex];
+      if (!p) continue;
       const isActive = active.id === p.id;
       const top = el(
         'div',
@@ -275,10 +286,7 @@ export function createProfileModal(
           'px-2.5 py-1 rounded-md bg-ink dark:bg-darkInk text-canvas dark:text-darkCanvas font-semibold',
           () => {
             if (!confirmErrorDraftSwitch()) return;
-            if (
-              hasUnsavedCustomDraft() &&
-              !window.confirm('Discard unsaved custom profile changes and switch exam?')
-            ) {
+            if (!confirmDiscardCustomDraft('Discard unsaved custom profile changes and switch exam?')) {
               return;
             }
             storage.setRecord('pref:activeProfile', p.id);
@@ -300,14 +308,34 @@ export function createProfileModal(
           (btn) => openFormFor(p.id, false, btn)
         );
         addAction('Delete', 'px-2 py-1 text-alert underline font-medium', () => {
-          if (!window.confirm(`Delete custom profile "${p.name}"?`)) return;
-          if (active.id === p.id && !confirmErrorDraftSwitch()) return;
+          const isActiveProfile = resolveActiveProfile(storage.view()).id === p.id;
+          const isEditingTarget = !form.hidden && readFormId() === p.id;
+          const hasActiveErrorDraft = isActiveProfile && Boolean(hasUnsavedErrorDraft?.());
+          const hasTargetFormDraft = isEditingTarget && hasUnsavedCustomDraft();
+          const discardNote =
+            hasActiveErrorDraft && hasTargetFormDraft
+              ? ' Your unsaved error-log draft and unsaved edits to this profile will be discarded.'
+              : hasActiveErrorDraft
+                ? ' Your unsaved error-log draft for this profile will be discarded.'
+                : hasTargetFormDraft
+                  ? ' Your unsaved edits to this profile will be discarded.'
+                  : '';
+          if (!window.confirm(`Delete custom profile "${p.name}"?${discardNote}`)) return;
+          if (isEditingTarget) clearCustomForm();
+          onProfileDeleted?.(p.id);
           storage.setRecord(`profile:${p.id}`, null);
-          if (active.id === p.id) {
+          if (isActiveProfile) {
             storage.setRecord('pref:activeProfile', getDefaultExamPack().id);
           }
           onProfileChanged();
           renderList();
+          const remainingCards = queryAllAs(listEl, '.profile-card', HTMLElement);
+          const targetCard = remainingCards[Math.min(cardIndex, remainingCards.length - 1)] ?? null;
+          const nextFocus =
+            (targetCard ? queryOneAs(targetCard, 'button', HTMLButtonElement) : null) ??
+            byIdOrNull('btn-new-custom-profile') ??
+            byIdOrNull('btn-close-profile-modal');
+          nextFocus?.focus();
           showToast('Profile deleted');
         });
       }
@@ -339,8 +367,7 @@ export function createProfileModal(
     if (editCustomId) {
       openFormFor(editCustomId, false, null);
     } else {
-      form.hidden = true;
-      formBaseline = '';
+      clearCustomForm();
       byIdOrNull('btn-close-profile-modal')?.focus();
     }
   }
@@ -454,8 +481,9 @@ export function createProfileModal(
         }
         if (!confirmErrorDraftSwitch()) return;
         if (
-          hasUnsavedCustomDraft() &&
-          !window.confirm('Discard unsaved custom profile changes and activate imported profile?')
+          !confirmDiscardCustomDraft(
+            'Discard unsaved custom profile changes and activate imported profile?'
+          )
         ) {
           return;
         }

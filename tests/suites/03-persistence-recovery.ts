@@ -100,6 +100,18 @@ export const registerSuite: RegisterSuiteFn = ({ test, assert, createSandbox }) 
     });
     await pC.loadState();
     assert.equal(pC.view().errors['err-1'], undefined);
+
+    // Concurrent un-reconciled writes on independent keys from two tabs must both survive
+    pA.setRecord('note:xat:varc', 'Tab A concurrent note');
+    pB.setRecord('note:xat:dilr', 'Tab B concurrent note');
+    await sbA.flushTimers();
+    await sbB.flushTimers();
+    await pA.reconcileDatabase();
+    await pB.reconcileDatabase();
+    assert.equal(pA.view().notes['xat:varc'], 'Tab A concurrent note');
+    assert.equal(pA.view().notes['xat:dilr'], 'Tab B concurrent note');
+    assert.equal(pB.view().notes['xat:varc'], 'Tab A concurrent note');
+    assert.equal(pB.view().notes['xat:dilr'], 'Tab B concurrent note');
   });
 
   test('03c. Emergency journal fallback when IDB unavailable, replay on recovery & aborted write retention', async () => {
@@ -138,9 +150,11 @@ export const registerSuite: RegisterSuiteFn = ({ test, assert, createSandbox }) 
     await pOn.loadState();
     assert.equal(pOn.isOpen(), true);
     assert.equal(sbOnline.ls.store.size, 0);
-    assert.ok(sbOnline.idb.getAllRecords().some((r) =>
-      Boolean(r && typeof r === 'object' && 'key' in r && (r as { key: unknown }).key === 'pref:xatOrder')
-    ));
+    assert.ok(sbOnline.idb.getAllRecords().some((r) => {
+      if (!r || typeof r !== 'object' || !('key' in r) || !('value' in r)) return false;
+      const rec = r as { readonly key: unknown; readonly value: unknown };
+      return rec.key === 'pref:xatOrder' && rec.value === 'quant';
+    }));
   });
 
   test('03d. Oversized journal (>64 KiB) & total storage outage retain in-memory data and report warning', async () => {
@@ -156,6 +170,7 @@ export const registerSuite: RegisterSuiteFn = ({ test, assert, createSandbox }) 
     p.setRecord('note:xat:overview', bigNote);
     p.setRecord('note:xat:varc', bigNote);
     assert.equal(p.view().notes['xat:varc'], bigNote);
+    assert.equal(sb.ls.store.size, 1, 'Previous valid emergency journal generation must be retained on overflow');
     assert.equal(statuses[statuses.length - 1], 'Not saved — download HTML now');
 
     const sbMem = createSandbox({ idbEnabled: false, lsEnabled: false });
@@ -169,6 +184,7 @@ export const registerSuite: RegisterSuiteFn = ({ test, assert, createSandbox }) 
     assert.equal(memStatuses[memStatuses.length - 1], 'Saving unavailable — download HTML now');
     pMem.setRecord('pref:theme', 'dark');
     assert.equal(pMem.view().theme, 'dark');
+    assert.equal(sbMem.ls.store.size, 0, 'Total storage outage must write zero localStorage entries');
     assert.equal(memStatuses[memStatuses.length - 1], 'Not saved — download HTML now');
   });
 };

@@ -74,6 +74,25 @@ export function createErrorLogView(
     };
   }
 
+  function populateSelectOptions(
+    select: HTMLSelectElement,
+    values: readonly string[],
+    selectedValue = '',
+    preserveMissing = false
+  ): void {
+    const opts: HTMLOptionElement[] = values.map((v) => createOption(v, v));
+    const hasMatch = selectedValue !== '' && values.includes(selectedValue);
+    if (!hasMatch && preserveMissing && selectedValue !== '') {
+      opts.push(createOption(selectedValue, `${selectedValue} (renamed)`));
+    }
+    select.replaceChildren(...opts);
+    if (hasMatch || (preserveMissing && selectedValue !== '')) {
+      select.value = selectedValue;
+    } else if (values[0] !== undefined) {
+      select.value = values[0];
+    }
+  }
+
   function restoreDraft(
     form: HTMLFormElement,
     draft: StashedErrorDraft,
@@ -83,13 +102,15 @@ export function createErrorLogView(
     const stillExists =
       draft.editingError !== null && Object.hasOwn(storage.view().errors, draft.editingError);
     editingError = stillExists ? draft.editingError : null;
+    const secSelect = getFormField(form, 'section');
+    const catSelect = getFormField(form, 'category');
+    if (secSelect instanceof HTMLSelectElement) {
+      populateSelectOptions(secSelect, active.meta.errorSections, draft.section, editingError !== null);
+    }
+    if (catSelect instanceof HTMLSelectElement) {
+      populateSelectOptions(catSelect, active.meta.errorCategories, draft.category, editingError !== null);
+    }
     setFormFieldValue(form, 'date', draft.date || localDateIso());
-    if (active.meta.errorSections.includes(draft.section)) {
-      setFormFieldValue(form, 'section', draft.section);
-    }
-    if (active.meta.errorCategories.includes(draft.category)) {
-      setFormFieldValue(form, 'category', draft.category);
-    }
     if (isOneOf(ERROR_STATUSES, draft.status)) {
       setFormFieldValue(form, 'status', draft.status);
     }
@@ -105,13 +126,40 @@ export function createErrorLogView(
 
   function resetErrorForm(): void {
     const form = byForm('error-log-form');
+    const active = resolveActiveProfile(storage.view());
     editingError = null;
+    const secSelect = getFormField(form, 'section');
+    const catSelect = getFormField(form, 'category');
+    if (secSelect instanceof HTMLSelectElement) {
+      populateSelectOptions(secSelect, active.meta.errorSections);
+    }
+    if (catSelect instanceof HTMLSelectElement) {
+      populateSelectOptions(catSelect, active.meta.errorCategories);
+    }
     form.reset();
     setFormFieldValue(form, 'date', localDateIso());
     setTextById('error-log-submit', 'Add error');
     const cancelBtn = byIdOrNull('error-log-cancel');
     if (cancelBtn) cancelBtn.hidden = true;
     if (lastProfileId) draftByProfile.delete(lastProfileId);
+  }
+
+  function discardProfileState(profileId: string): void {
+    filterByProfile.delete(profileId);
+    draftByProfile.delete(profileId);
+    if (lastProfileId === profileId) {
+      lastProfileId = null;
+      lastProfileSig = null;
+      editingError = null;
+      const formEl = byIdOrNull('error-log-form');
+      if (formEl instanceof HTMLFormElement) {
+        formEl.reset();
+        setFormFieldValue(formEl, 'date', localDateIso());
+      }
+      setTextById('error-log-submit', 'Add error');
+      const cancelBtn = byIdOrNull('error-log-cancel');
+      if (cancelBtn) cancelBtn.hidden = true;
+    }
   }
 
   function syncFormOptions(): void {
@@ -131,6 +179,10 @@ export function createErrorLogView(
     const prevProfileId = lastProfileId;
     const profileSwitched = prevProfileId !== active.id;
     const prevFilter = filterEl.value;
+    const secSelect = getFormField(formEl, 'section');
+    const catSelect = getFormField(formEl, 'category');
+    const prevSection = secSelect instanceof HTMLSelectElement ? secSelect.value : '';
+    const prevCategory = catSelect instanceof HTMLSelectElement ? catSelect.value : '';
 
     if (prevProfileId !== null && profileSwitched) {
       filterByProfile.set(prevProfileId, prevFilter);
@@ -144,13 +196,22 @@ export function createErrorLogView(
     lastProfileId = active.id;
     lastProfileSig = sig;
 
-    const secSelect = getFormField(formEl, 'section');
-    const catSelect = getFormField(formEl, 'category');
+    const keepMissing = !profileSwitched && editingError !== null;
     if (secSelect instanceof HTMLSelectElement) {
-      secSelect.replaceChildren(...active.meta.errorSections.map((s) => createOption(s, s)));
+      populateSelectOptions(
+        secSelect,
+        active.meta.errorSections,
+        profileSwitched ? '' : prevSection,
+        keepMissing
+      );
     }
     if (catSelect instanceof HTMLSelectElement) {
-      catSelect.replaceChildren(...active.meta.errorCategories.map((c) => createOption(c, c)));
+      populateSelectOptions(
+        catSelect,
+        active.meta.errorCategories,
+        profileSwitched ? '' : prevCategory,
+        keepMissing
+      );
     }
     filterEl.replaceChildren(
       createOption('all', 'All sections'),
@@ -185,11 +246,18 @@ export function createErrorLogView(
   }
 
   function populateFormForEdit(id: string, entry: ErrorEntry): void {
+    const active = resolveActiveProfile(storage.view());
     editingError = id;
     const form = byForm('error-log-form');
+    const secSelect = getFormField(form, 'section');
+    const catSelect = getFormField(form, 'category');
+    if (secSelect instanceof HTMLSelectElement) {
+      populateSelectOptions(secSelect, active.meta.errorSections, entry.section, true);
+    }
+    if (catSelect instanceof HTMLSelectElement) {
+      populateSelectOptions(catSelect, active.meta.errorCategories, entry.category, true);
+    }
     setFormFieldValue(form, 'date', entry.date);
-    setFormFieldValue(form, 'section', entry.section);
-    setFormFieldValue(form, 'category', entry.category);
     setFormFieldValue(form, 'status', entry.status);
     setFormFieldValue(form, 'reference', entry.reference);
     setFormFieldValue(form, 'cause', entry.cause);
@@ -378,5 +446,5 @@ export function createErrorLogView(
     });
   }
 
-  return Object.freeze({ render, bind, hasUnsavedDraft });
+  return Object.freeze({ render, bind, hasUnsavedDraft, discardProfileState });
 }

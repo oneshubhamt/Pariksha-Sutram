@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Exam Playbook v1.0.10 — Full Codebase & Architectural QA Suite (Zero Dependencies)
+Exam Playbook v1.0.11 — Full Codebase & Architectural QA Suite (Zero Dependencies)
 ---------------------------------------------------------------------------------
 Verifies the complete strict-TS modular architecture, exam-pack registry symmetry,
 ESM dependency DAG (0 Tarjan SCCs, 0 upward numeric edges), strict-TS static
@@ -343,9 +343,18 @@ def check_exam_packs_and_domain_invariants(html_text: str) -> tuple[list[str], i
         "SI/CI",
         "QBR",
     )
+    banned_cat_regexes = (
+        r"Scan all sets blindly\?\s*Never",
+        r"never even open RC #4",
+        r"always do 4 RCs",
+        r"must attempt all 4 RCs",
+        r"skip all (?:VA|Geometry|Algebra)",
+        r"\b(?:P&C|TSD|PLD|T&W|SI/CI|QBR)\b",
+    )
     assert_domain(
         "CAT partials free of retired contradictions & unexplained shorthand",
-        all(phrase not in cat_partials for phrase in banned_cat_phrases),
+        all(phrase not in cat_partials for phrase in banned_cat_phrases)
+        and all(re.search(pat, cat_partials, re.I) is None for pat in banned_cat_regexes),
     )
 
     # Restored responsive DOM-hook, 44px/16px/tabular-nums CSS & offline utility guards (P1 #5, P2 #19)
@@ -388,7 +397,20 @@ def check_exam_packs_and_domain_invariants(html_text: str) -> tuple[list[str], i
         and "#btn-close-revision" not in vis_all
         and "#btn-reset-checklist" not in vis_all
         and "#quick-revision-title" not in vis_all
-        and "data-xat-mode-switch" in vis_all,
+        and "data-xat-mode-switch" in vis_all
+        and "Shift+Tab" in vis_all
+        and "#profile-modal" in vis_all,
+    )
+
+    err_txt = (TS_DIR / "11-error-log.ts").read_text(encoding="utf-8")
+    assert_domain(
+        "Error-log select preservation, renamed-section edit & modal delete/draft-switch guards present",
+        "populateSelectOptions(" in err_txt
+        and "(renamed)" in err_txt
+        and "discardProfileState" in err_txt
+        and "confirmDiscardCustomDraft(" in modal_txt
+        and "clearCustomForm()" in modal_txt
+        and "onProfileDeleted?.(" in modal_txt,
     )
 
     return errors, passed_checks, total_checks
