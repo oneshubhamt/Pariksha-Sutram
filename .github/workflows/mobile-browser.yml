@@ -37,8 +37,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
       - name: Install minimal devDependencies (tsc + esbuild + @types/node)
@@ -61,8 +61,8 @@ jobs:
       matrix:
         engine: ${{ fromJSON(((github.event_name == 'workflow_dispatch' && inputs.tier == 'full') || contains(github.event.head_commit.message || '', '[visual-full]')) && '["chromium","webkit","firefox"]' || '["chromium","webkit"]') }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
       - name: Build single-file offline dist/exam-playbook.html
@@ -86,7 +86,7 @@ jobs:
           CAT_ENGINE: ${{ matrix.engine }}
       - name: Upload gallery, screenshots, report and failure traces
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: visual-${{ matrix.engine }}-${{ github.run_attempt }}
           path: |
